@@ -1,0 +1,16 @@
+{
+  "name": "avrodaci",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-tokens.mjs",
+    "test:unit": "vitest run",
+    "test:browser": "playwright test",
+    "test": "npm run test:unit && npm run test:browser"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "vitest": "^5.1.2"
+  }
+}

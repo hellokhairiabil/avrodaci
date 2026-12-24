@@ -1,0 +1,15 @@
+/* Mona Sans is GitHub's own file, untouched. Its licence reserves the name "Mona", so a trimmed copy would need
+   another name. Archivo has no such rule, so this copy only holds Latin letters. */
+@font-face {
+  font-family: 'Mona Sans';
+  src: url('mona-sans.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}

@@ -1,0 +1,157 @@
+/*
+  <button class="av-button">Simpan</button>
+
+  Varian   av-button--outline, av-button--ghost
+  Ukuran   av-button--sm, av-button--lg
+  Memuat   aria-busy="true". Keyboard masih bisa menekannya, jadi kodenya tetap harus menolak kiriman kedua.
+  Mati     disabled. Di link: hapus href, lalu pasang aria-disabled="true".
+*/
+@layer av.components {
+  .av-button {
+    /* Variants only swap these. Everything a button does is written once, below. */
+    --_bg: var(--av-action-bg);
+    --_bg-hover: var(--av-action-bg-hover);
+    --_bg-active: var(--av-action-bg-active);
+    --_edge: var(--av-action-border);
+    --_label: var(--av-action-text);
+    --_sheen: var(--av-action-sheen);
+    --_shadow: var(--av-shadow-action);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--av-space-2);
+    box-sizing: border-box;
+    min-height: 2.5rem;
+    margin: 0;
+    padding: var(--av-space-1) var(--av-space-4);
+    border: 1px solid var(--_edge);
+    border-radius: var(--av-radius-md);
+    background-color: var(--_bg);
+    background-image: var(--_sheen);
+    box-shadow: var(--_shadow);
+    color: var(--_label);
+    font: var(--av-font-weight-medium) var(--av-font-size-sm) / var(--av-line-height-tight) var(--av-font-ui);
+    /* Mona Sans joins "ti" into one shape, which looks like a mistake in a label this short. */
+    font-variant-ligatures: no-common-ligatures;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: background-color, box-shadow, translate, scale;
+    transition-duration: var(--av-dur-fast);
+    transition-timing-function: var(--av-ease-out);
+  }
+
+  .av-button--outline {
+    --_bg: var(--av-surface);
+    --_bg-hover: var(--av-surface-hover);
+    --_bg-active: var(--av-surface-hover);
+    --_edge: var(--av-border-control);
+    --_label: var(--av-text);
+    --_sheen: none;
+    --_shadow: none;
+  }
+
+  .av-button--ghost {
+    --_bg: transparent;
+    --_bg-hover: var(--av-surface-hover);
+    --_bg-active: var(--av-surface-hover);
+    --_edge: transparent;
+    --_label: var(--av-text);
+    --_sheen: none;
+    --_shadow: none;
+  }
+
+  .av-button--sm {
+    min-height: 2rem;
+    padding-inline: var(--av-space-3);
+    border-radius: var(--av-radius-sm);
+  }
+
+  .av-button--lg {
+    min-height: 3rem;
+    padding-inline: var(--av-space-6);
+    font-size: var(--av-font-size-md);
+  }
+
+  .av-button > svg {
+    flex: none;
+    width: 1.125em;
+    height: 1.125em;
+  }
+
+  /* On a phone, :hover stays on after a tap. */
+  @media (hover: hover) {
+    .av-button:hover {
+      background-color: var(--_bg-hover);
+    }
+  }
+
+  /* In at once, out softly: a quick tap would be over before a transition got going. */
+  .av-button:active {
+    background-color: var(--_bg-active);
+    box-shadow: var(--av-shadow-press);
+    translate: 0 1px;
+    scale: 0.985;
+    transition: none;
+  }
+
+  .av-button:focus-visible {
+    outline: 2px solid var(--av-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .av-button:is(:disabled, [aria-disabled='true']) {
+    border-color: transparent;
+    background: var(--av-disabled-bg);
+    box-shadow: none;
+    color: var(--av-disabled-text);
+    cursor: not-allowed;
+    translate: none;
+    scale: none;
+  }
+
+  /* The label stays in place, only see-through. That keeps the width, and the name for screen readers. */
+  .av-button[aria-busy='true'] {
+    color: transparent;
+    pointer-events: none;
+  }
+
+  .av-button[aria-busy='true']::before {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 1.125em;
+    height: 1.125em;
+    margin: auto;
+    border: 2px solid var(--_label);
+    border-right-color: transparent;
+    border-radius: var(--av-radius-full);
+    animation: av-spin var(--av-dur-spin) linear infinite;
+    content: '';
+  }
+
+  /* Small buttons stay small, but a finger can land a little next to them. */
+  @media (pointer: coarse) {
+    .av-button::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--av-tap-min));
+      height: max(100%, var(--av-tap-min));
+      translate: -50% -50%;
+      content: '';
+    }
+  }
+
+  @keyframes av-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+}

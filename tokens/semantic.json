@@ -1,0 +1,248 @@
+{
+  "prefix": "av",
+  "defaultTheme": "matcha",
+  "tokens": {
+    "canvas": {
+      "type": "color",
+      "use": "Latar halaman.",
+      "why": "Dibuat sedikit beda dari surface, jadi kartu tetap kelihatan terpisah walaupun bayangannya tipis."
+    },
+    "surface": {
+      "type": "color",
+      "use": "Latar kartu, input, dan panel.",
+      "why": "Cukup dua tingkat latar. Kalau lebih, bedanya susah dilihat."
+    },
+    "surface-hover": {
+      "type": "color",
+      "use": "Latar baris dan tombol polos waktu di-hover.",
+      "why": "Warnanya utuh, bukan transparan, jadi kontras teks di atasnya bisa dites."
+    },
+
+    "text": {
+      "type": "color",
+      "use": "Judul, isi, dan label.",
+      "why": "Satu warna gelap yang kebaca di semua latar terang.",
+      "on": ["canvas", "surface", "surface-hover"],
+      "min": 4.5
+    },
+    "text-muted": {
+      "type": "color",
+      "use": "Keterangan dan placeholder.",
+      "why": "Boleh lebih pelan dari text, asal tetap kebaca. Placeholder di file HTML awal cuma 2,63.",
+      "on": ["canvas", "surface", "surface-hover"],
+      "min": 4.5
+    },
+    "text-accent": {
+      "type": "color",
+      "use": "Link dan ikon penting.",
+      "why": "Dipisah dari warna tombol. Warna yang enak buat tombol sering terlalu terang buat teks: jade di atas putih cuma 2,25.",
+      "on": ["canvas", "surface", "surface-hover"],
+      "min": 4.5
+    },
+    "danger": {
+      "type": "color",
+      "use": "Pesan error dan tepi input yang salah.",
+      "why": "Selalu pakai bareng teks, karena nggak semua orang bisa membedakan merah.",
+      "on": ["canvas", "surface"],
+      "min": 4.5
+    },
+
+    "action-bg": {
+      "type": "color",
+      "use": "Latar tombol utama.",
+      "why": "Cuma buat tombol yang paling penting di layar. Kalau semuanya menonjol, nggak ada yang menonjol."
+    },
+    "action-bg-hover": {
+      "type": "color",
+      "use": "Tombol utama waktu di-hover.",
+      "why": "Punya token sendiri, jadi kontras teksnya ikut dites. Di file HTML awal, justru hover yang paling banyak gagal."
+    },
+    "action-bg-active": {
+      "type": "color",
+      "use": "Tombol utama waktu ditekan.",
+      "why": "Orang perlu langsung tahu kalau tap-nya masuk."
+    },
+    "action-text": {
+      "type": "color",
+      "use": "Teks dan ikon di atas tombol utama.",
+      "why": "Dites di ketiga keadaan tombol, bukan cuma waktu diam.",
+      "on": ["action-bg", "action-bg-hover", "action-bg-active"],
+      "min": 4.5
+    },
+    "action-border": {
+      "type": "color",
+      "use": "Tepi tombol utama.",
+      "why": "Warna tombolnya bisa terlalu mirip halaman: jade di atas canvas cuma 2,13. Tepi ini yang bikin bentuk tombolnya kelihatan.",
+      "on": ["canvas", "surface"],
+      "min": 3
+    },
+    "action-sheen": {
+      "type": "gradient",
+      "use": "Cahaya dari atas di tombol utama.",
+      "why": "Ditumpuk di atas warna tombol, jadi satu resep ini jalan buat semua warna dan semua keadaan.",
+      "decorative": "Cuma efek. Bentuk tombolnya sudah kelihatan dari tepinya."
+    },
+
+    "highlight-bg": {
+      "type": "color",
+      "use": "Penanda yang sedang aktif: menu sekarang, halaman sekarang, badge.",
+      "why": "Tambahkan teks tebal atau garis. Warnanya tipis, jadi nggak cukup kalau jadi satu-satunya tanda."
+    },
+    "highlight-text": {
+      "type": "color",
+      "use": "Teks di atas highlight-bg.",
+      "why": "Jangan pakai text-accent di sini. Di Matcha kontrasnya cuma 4,43.",
+      "on": ["highlight-bg"],
+      "min": 4.5
+    },
+
+    "inverse-bg": {
+      "type": "color",
+      "use": "Tooltip dan bagian yang warnanya dibalik.",
+      "why": "Benda kecil yang melayang harus kelihatan beda dari halaman di belakangnya."
+    },
+    "inverse-text": {
+      "type": "color",
+      "use": "Teks di atas inverse-bg.",
+      "why": "Teks tooltip kecil, jadi butuh kontras yang tinggi.",
+      "on": ["inverse-bg"],
+      "min": 4.5
+    },
+
+    "disabled-bg": {
+      "type": "color",
+      "use": "Latar kontrol yang belum bisa dipakai.",
+      "why": "Sepucat garis pemisah, jadi nggak mengundang buat ditekan."
+    },
+    "disabled-text": {
+      "type": "color",
+      "use": "Teks di atas disabled-bg.",
+      "why": "WCAG nggak mewajibkan kontras di sini. Tetap dites, karena orang perlu tahu tombol apa yang mati.",
+      "on": ["disabled-bg"],
+      "min": 4.5
+    },
+
+    "border": {
+      "type": "color",
+      "use": "Garis pemisah dan tepi kartu.",
+      "why": "Sengaja pelan, biar yang dilihat isinya, bukan kotaknya.",
+      "decorative": "Kalau garisnya nggak kelihatan, isinya tetap bisa dipahami."
+    },
+    "border-control": {
+      "type": "color",
+      "use": "Tepi input, checkbox, dan tombol bergaris.",
+      "why": "Tanpa tepi ini, orang nggak tahu kotaknya bisa diisi.",
+      "on": ["canvas", "surface", "surface-hover"],
+      "min": 3
+    },
+    "focus-ring": {
+      "type": "color",
+      "use": "Cincin fokus waktu pakai keyboard.",
+      "why": "Beri jarak 2px, jadi cincinnya jatuh di latar halaman. Kalau menempel di tombol, kontrasnya belum tentu lolos.",
+      "on": ["canvas", "surface"],
+      "min": 3
+    },
+
+    "glow": {
+      "type": "gradient",
+      "use": "Gradasi besar buat hero atau area kosong.",
+      "why": "Ciri khas temanya, atau none kalau temanya nggak punya gradasi. Taruh teks di luarnya, sama kayak di gambar Matcha.",
+      "decorative": "Nggak menandai apa pun."
+    },
+    "shadow-card": {
+      "type": "shadow",
+      "use": "Kartu yang menempel di halaman.",
+      "why": "Cukup dua tingkat bayangan: menempel dan melayang."
+    },
+    "shadow-float": {
+      "type": "shadow",
+      "use": "Tooltip, menu, dan dialog.",
+      "why": "Bayangannya jatuh lebih jauh, jadi bendanya kelihatan ada di atas halaman."
+    },
+    "shadow-action": {
+      "type": "shadow",
+      "use": "Tombol utama waktu diam: garis terang di dalam, bayangan tipis di luar.",
+      "why": "Garis terangnya cuma di sisi atas, karena cahayanya datang dari atas."
+    },
+    "shadow-press": {
+      "type": "shadow",
+      "use": "Tombol waktu ditekan.",
+      "why": "Bayangannya pindah ke dalam, jadi tombolnya terasa masuk."
+    },
+
+    "font-ui": {
+      "type": "font",
+      "use": "Judul, tombol, dan label.",
+      "why": "Mona Sans menyesuaikan bentuknya dengan ukuran, jadi rapi di judul besar dan di label kecil.",
+      "value": "'Mona Sans', system-ui, sans-serif"
+    },
+    "font-body": {
+      "type": "font",
+      "use": "Paragraf.",
+      "why": "Dibedakan dari font-ui, jadi mata gampang memisahkan isi dari kontrol.",
+      "value": "'Archivo', system-ui, sans-serif"
+    },
+    "font-mono": {
+      "type": "font",
+      "use": "Kode dan angka hex.",
+      "why": "Pakai font bawaan perangkat, jadi nggak ada file tambahan yang diunduh.",
+      "value": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+    },
+    "font-size": {
+      "type": "size",
+      "use": "Ukuran teks.",
+      "why": "Pakai rem, jadi ikut membesar kalau orangnya memperbesar teks di browser.",
+      "values": { "xs": "0.75rem", "sm": "0.875rem", "md": "1rem", "lg": "1.25rem", "xl": "1.75rem", "2xl": "2.5rem" }
+    },
+    "font-weight": {
+      "type": "number",
+      "use": "Ketebalan teks.",
+      "why": "Satu tugas buat satu ketebalan: normal buat paragraf, medium buat tombol dan label, strong buat judul.",
+      "values": { "normal": 400, "medium": 500, "strong": 600 }
+    },
+    "line-height": {
+      "type": "number",
+      "use": "Jarak antarbaris.",
+      "why": "Judul dirapatkan biar kebaca sebagai satu kesatuan. Paragraf direnggangkan biar mata nggak salah baris.",
+      "values": { "tight": 1.2, "normal": 1.5 }
+    },
+
+    "space": {
+      "type": "size",
+      "use": "Jarak di dalam dan di antara elemen.",
+      "why": "Angkanya tinggal dikali 4px: space-6 berarti 24px.",
+      "values": { "1": "0.25rem", "2": "0.5rem", "3": "0.75rem", "4": "1rem", "6": "1.5rem", "8": "2rem", "12": "3rem", "16": "4rem" }
+    },
+    "radius": {
+      "type": "size",
+      "use": "Sudut yang membulat.",
+      "why": "Wadah luar pakai radius yang lebih besar dari isinya, jadi lengkungnya kelihatan sejajar.",
+      "values": { "sm": "6px", "md": "8px", "lg": "16px", "full": "999px" }
+    },
+    "tap-min": {
+      "type": "size",
+      "use": "Ukuran minimal area sentuh.",
+      "why": "Ujung jari lebih lebar dari kursor. Tombol di file HTML awal cuma 34 sampai 40px.",
+      "value": "44px"
+    },
+
+    "dur": {
+      "type": "duration",
+      "use": "Lama transisi.",
+      "why": "Di bawah 300ms supaya nggak terasa menunggu. Otomatis jadi 0 kalau orangnya mematikan animasi di perangkatnya.",
+      "values": { "fast": "120ms", "base": "200ms" }
+    },
+    "dur-spin": {
+      "type": "duration",
+      "use": "Satu putaran tanda memuat.",
+      "why": "Dipisah dari dur, karena ini berputar terus, bukan sekali jalan.",
+      "value": "800ms"
+    },
+    "ease": {
+      "type": "easing",
+      "use": "Semua transisi yang bergerak atau berubah ukuran.",
+      "why": "Mulai cepat, selesai halus, jadi responsnya terasa sejak awal.",
+      "values": { "out": "cubic-bezier(0.22, 1, 0.36, 1)" }
+    }
+  }
+}
