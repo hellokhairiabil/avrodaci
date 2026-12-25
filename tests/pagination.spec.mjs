@@ -5,8 +5,9 @@ const css = ['dist/tokens.css', 'src/components/pagination.css'].map(file => rea
 // With the real font, because this is about the widths of its digits.
 const font = `@font-face { font-family: 'Mona Sans'; src: url(data:font/woff2;base64,${readFileSync('fonts/mona-sans.woff2').toString('base64')}); font-weight: 200 900 }`;
 
+// Without the viewport line, a phone lays the page out for a screen of 980px, and WebKit then taps next to everything.
 const show = async (page, body, width = 600) => {
-  await page.setContent(`<!doctype html><html lang="id"><style>${css} ${font}</style><body style="margin: 0; padding: 60px 16px"><div id="place" style="width: ${width}px">${body}</div></body></html>`);
+  await page.setContent(`<!doctype html><html lang="id"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css} ${font}</style><body style="margin: 0; padding: 60px 16px"><div id="place" style="width: ${width}px">${body}</div></body></html>`);
   await page.evaluate(() => document.fonts.load("500 14px 'Mona Sans'"));
   await page.evaluate(() => document.addEventListener('click', event => event.preventDefault()));
 };
