@@ -1,6 +1,6 @@
 import type { Chapter } from '.';
 import { each, find, live, slider } from '../page';
-import { rules, token } from '../theme';
+import { onTheme, rules, token } from '../theme';
 
 const steps = (scale: string) => Object.keys(rules).filter(name => name.startsWith(`${scale}-`));
 
@@ -27,11 +27,14 @@ export const shape: Chapter = {
       words: 'radius rounded border-radius lengkung sudut',
       body: `<ul class="tiles corners">${each(
         steps('radius'),
-        name => `<li class="av-enter"><div class="stage"><i style="border-radius: var(--av-${name})"></i></div><p>${name}</p><small>${name === 'radius-full' ? 'pill' : token(name)}</small></li>`,
+        name => `<li class="av-enter"><div class="stage"><i style="border-radius: var(--av-${name})"></i></div><p>${name}</p><small data-radius="${name}"></small></li>`,
       )}</ul>
       <div class="stage nested av-enter"><div class="view"><div class="outer"><div class="inner"></div></div></div>
         <div class="tools">${slider('gap', 'Padding', 0, 16, 1, 8)}<p></p></div></div>`,
       start(root) {
+        const sizes = root.querySelectorAll<HTMLElement>('[data-radius]');
+        onTheme(() => sizes.forEach(el => (el.textContent = el.dataset.radius === 'radius-full' ? 'pill' : token(el.dataset.radius!))));
+
         const [nested, sum] = [find('.nested', root), find('.nested .tools p', root)];
         live(nested, value => {
           const [gap, outer] = [Number(value('gap')), parseFloat(token('radius-lg'))];

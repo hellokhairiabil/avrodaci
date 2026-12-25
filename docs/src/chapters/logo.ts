@@ -63,7 +63,7 @@ export const logo: Chapter = {
     {
       id: 'logo-motion',
       title: 'Logo motion',
-      note: 'Outline-nya digambar dulu, baru terisi. Main sekali, di bawah dua detik, dan nggak loop di sebelah bacaan.',
+      note: 'Outline-nya digambar dulu, baru terisi. Cuma sekali dan kurang dari dua detik, jadi nggak mengganggu yang lagi baca.',
       words: 'animasi motion pembuka gerak digambar',
       body: `<div class="stage av-enter-group"><div class="view drawn av-enter">
           <svg viewBox="348.5 1047.5 460 460" fill="currentColor" stroke="currentColor" stroke-width="3" role="img" aria-label="AVRODACI logo">${each(

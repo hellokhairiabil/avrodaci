@@ -23,7 +23,7 @@ export const motion: Chapter = {
     {
       id: 'enter',
       title: 'Enter',
-      note: 'Fade in sambil naik 28px, dari kiri ke kanan. Mulainya begitu konten naik sedikit dari bawah layar, sekali aja.',
+      note: 'Fade in sambil naik 28px, bergantian dari kiri ke kanan. Mulainya begitu kontennya masuk sedikit dari bawah layar, dan cuma sekali.',
       words: 'av-enter animasi reveal scroll stagger rise masuk',
       body: `<div class="stage enter-demo av-enter-group"><div class="view">${each([...'1234'], () => '<div class="card av-enter"><i></i><i></i><i></i></div>')}</div>
           <div class="tools">${again}${toggle('still', 'Reduced motion')}</div></div>
@@ -47,7 +47,7 @@ export const motion: Chapter = {
     {
       id: 'grow',
       title: 'Grow',
-      note: 'Warna baru mulai dari titik yang ditekan, jadi jelas apa yang mengubahnya. Theme switch di halaman ini pakai yang ini.',
+      note: 'Warna baru mulai dari titik yang ditekan, jadi jelas apa yang mengubahnya. Theme switch di halaman ini juga pakai grow.',
       words: 'grow ripple view transition ganti tema tumbuh',
       body: `<button type="button" class="stage grow-demo av-enter"><span class="view"></span></button>
         ${code(`import { grow } from './motion.js';
@@ -76,7 +76,7 @@ button.addEventListener('click', event =>
     {
       id: 'timing',
       title: 'Timing',
-      note: 'Tiga durasi, satu easing. Sebagian besar geraknya terjadi di awal, jadi respons-nya terasa instan.',
+      note: 'Tiga durasi dan satu easing buat hampir semuanya, kecuali spinner dan grow. Sebagian besar geraknya terjadi di awal, jadi responsnya terasa instan.',
       words: 'durasi duration easing kurva cubic-bezier dur ease waktu',
       body: `<div class="stage time av-enter-group"><div class="view av-enter">
           <svg viewBox="-4 -4 208 208" fill="none" stroke="currentColor" role="img" aria-label="Curve ease-out: naik curam di awal, lalu mendatar"><path d="M0 200V0M0 200H200"/><path class="curve" pathLength="1" d="${curve(token('ease-out').match(/[\d.]+/g)!.map(Number))}"/></svg>

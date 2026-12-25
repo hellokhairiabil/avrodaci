@@ -8,22 +8,23 @@ const SIZES = ['2xl', 'xl', 'lg', 'md', 'sm', 'xs'];
 const WEIGHTS: Record<string, string> = { 200: 'Extra Light', 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semi Bold', 700: 'Bold', 800: 'Extra Bold', 900: 'Black' };
 const BOTH = { 'font-ui': '', 'font-body': '' };
 
-/** The names on the choices follow the theme, like the letters do. */
+/** The names on the choices follow the theme, like the letters do. A theme with one font for everything has nothing to choose. */
 const nameFonts = (root: HTMLElement) =>
-  onTheme(() =>
-    root.querySelectorAll<HTMLInputElement>('input[value^=font-]').forEach(input => (input.nextElementSibling!.textContent = fontName(input.value))),
-  );
+  onTheme(() => {
+    root.querySelectorAll<HTMLInputElement>('input[value^=font-]').forEach(input => (input.nextElementSibling!.textContent = fontName(input.value)));
+    find('.choice', root).hidden = fontName('font-ui') === fontName('font-body');
+  });
 
 export const type: Chapter = {
   id: 'typography',
   title: 'Typography',
-  note: 'Mona Sans buat heading dan UI. Archivo buat yang dibaca lama.',
+  note: 'Satu font buat heading dan UI, satu lagi buat yang dibaca lama.',
   look: 'type',
   sections: [
     {
       id: 'typefaces',
       title: 'Typefaces',
-      note: 'Tiga font, tiga tugas. Mona Sans punya optical size, jadi tetap rapi di heading besar dan di label kecil.',
+      note: 'Tiga font, tiga tugas. Di Matcha Dew, Mona Sans dipakai dari heading besar sampai label kecil, karena punya optical size.',
       words: 'mona sans archivo mono typeface huruf font',
       body: `<ul class="fonts">${each(
         FONTS,
@@ -77,7 +78,7 @@ export const type: Chapter = {
       title: 'Type tester',
       note: 'Tap kalimatnya, lalu ganti sesukamu.',
       words: 'type tester ketebalan weight bold coba ketik',
-      body: `<div class="stage tester av-enter"><div class="view"><p contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Sample text" spellcheck="false">Pelan-pelan, asal jadi.</p></div>
+      body: `<div class="stage tester av-enter"><div class="view"><p contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Sample text" spellcheck="false">Pelan-pelan, yang penting jadi.</p></div>
         <div class="tools">${choice('type-font', 'Font', BOTH)}${slider('type-weight', 'Weight', 200, 900, 100, 600)}${slider('type-size', 'Size', 16, 160, 4, 72)}</div></div>`,
       start(root) {
         nameFonts(root);

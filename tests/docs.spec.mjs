@@ -125,6 +125,21 @@ test('the title of a chapter fits on one line, however wide the screen is', asyn
   expect(broken).toEqual([]);
 });
 
+test('what a theme changes, the words next to it change as well', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  for (const [id, { tokens }] of Object.entries(themes)) {
+    await pickTheme(page, id);
+    const corner = page.locator('#radius li', { hasText: 'radius-md' });
+    await expect(corner, id).toContainText(tokens['radius-md']);
+    await expect(corner.locator('i'), id).toHaveCSS('border-radius', tokens['radius-md']);
+
+    // With one font for everything there is nothing to choose from.
+    const same = tokens['font-ui'] === tokens['font-body'];
+    for (const part of ['#glyphs', '#type-tester']) await expect(page.locator(`${part} .choice`), `${id} ${part}`).toBeVisible({ visible: !same });
+  }
+});
+
 test('every link inside the page leads somewhere, and no name is used twice', async ({ page }) => {
   await open(page);
   const { missing, twice, inline } = await page.evaluate(() => {

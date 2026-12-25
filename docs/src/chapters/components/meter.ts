@@ -39,7 +39,7 @@ function update(view: HTMLElement, html: string) {
 export const section: Section = {
   id: 'meter',
   title: 'Meter',
-  note: 'Seberapa penuh sesuatu yang ada limit-nya. Materialnya sama dengan primary button.',
+  note: 'Nunjukin seberapa penuh sesuatu yang ada limit-nya, misalnya storage. Tampilannya sama kayak primary button.',
   words: 'av-meter bar kuota penyimpanan batas penuh persen danger',
   body: `<div class="stage playground av-enter"><div class="view"></div>
       <div class="tools">${toggle('text', 'Label', true)}${slider('used', 'Value', 0, 12, 0.1, 6.4)}</div></div>

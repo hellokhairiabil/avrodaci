@@ -11,7 +11,7 @@ export const order = 7;
 export const section: Section = {
   id: 'tooltip',
   title: 'Tooltip',
-  note: 'Keterangan singkat di dekat button. Coba geser button-nya ke pinggir: tooltip-nya menyingkir sendiri, dan arrow-nya tetap menunjuk button.',
+  note: 'Keterangan singkat di dekat button. Coba geser slider Horizontal sampai ujung: tooltip-nya menyingkir sendiri, dan arrow-nya tetap menunjuk button.',
   words: 'av-tooltip av-tip keterangan petunjuk bantuan hint hover balon escape',
   body: `<div class="stage playground av-enter"><div class="view"></div>
       <div class="tools">${choice('side', 'Position', { '': 'Top', '--bottom': 'Bottom' })}${toggle('long', 'Long text')}${toggle('held', 'Keep open', true)}

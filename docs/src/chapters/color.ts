@@ -19,7 +19,7 @@ const verdict = (label: string, passes: boolean) =>
 export const colour: Chapter = {
   id: 'color',
   title: 'Color',
-  note: 'Empat warna dari satu gambar matcha. Sisanya turunan, dan tiap turunan ada alasannya.',
+  note: 'Matcha Dew mulai dari empat warna di satu gambar. Sisanya turunan, dan tiap turunan ada alasannya.',
   look: 'leaf',
   sections: [
     {

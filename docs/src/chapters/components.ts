@@ -6,7 +6,7 @@ const files = import.meta.glob<{ order: number; section: Section }>('./component
 export const components: Chapter = {
   id: 'components',
   title: 'Components',
-  note: 'Dibangun dari semua token tadi. Satu file CSS per component, tanpa JavaScript.',
+  note: 'Dibangun dari semua token tadi. Satu file CSS per component, dan cuma Tooltip yang butuh sedikit JavaScript.',
   look: 'button',
   sections: Object.values(files)
     .sort((a, b) => a.order - b.order)

@@ -78,7 +78,7 @@ Kalau reduced motion aktif di device-nya, semua token durasi otomatis jadi 0. At
 | `tokens/semantic.json` | Semua token yang boleh dipakai: buat apa, kenapa, dan boleh di atas warna apa |
 | `tokens/primitive.json` | Warna mentah. Yang nggak ada di palette aslinya ditandai `derived`, lengkap dengan alasannya |
 | `themes/` | Satu file per tema, isinya memasangkan role ke warna |
-| `src/components/` | Satu file CSS per component, tanpa JavaScript |
+| `src/components/` | Satu file CSS per component. Cuma Tooltip yang butuh sedikit JavaScript, buat Escape |
 | `src/motion.css`, `src/motion.js` | Enter dan grow |
 | `logo/` | Logo AVRODACI, enam versi |
 | `fonts/` | Mona Sans dan Archivo, dengan lisensinya |
