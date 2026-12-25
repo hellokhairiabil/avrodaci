@@ -31,7 +31,7 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
 /** Down the whole page, until everything has had its turn. In steps small enough for every part to pass the line where it starts. */
 const scrollThrough = async page => {
   await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.6) {
+    for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.8) {
       scrollTo({ top: y, behavior: 'instant' });
       await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
     }

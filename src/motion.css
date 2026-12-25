@@ -5,8 +5,8 @@
 
        <h2 class="av-enter">Title</h2>
 
-     Without JavaScript, everything enters when the page opens. With enter(), each part waits until its top is a quarter
-     of the way up the screen.
+     Without JavaScript, everything enters when the page opens. With enter(), each part waits until its top is a little
+     way up the screen.
 
      Order   What starts together goes one after another, by itself. For what is on the first screen, write the number
              yourself: style="--av-order: 1".

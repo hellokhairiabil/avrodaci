@@ -1,11 +1,12 @@
-// How far up the screen something has to be before it enters. 25% is a quarter of the way.
-const LINE = 25;
+// How far up the screen something has to be before it enters, in percent. At 0 it moves where nobody is looking yet, and at 25
+// people are left waiting for it.
+const LINE = 12;
 
 // The eighth one starts 420ms late. Anything after it starts at the same time, or a full screen would take too long.
 const LAST = 7;
 
 /**
- * Makes every .av-enter wait until its top is a quarter of the way up the screen, and then enter. Once.
+ * Makes every .av-enter wait until its top is a little way up the screen, and then enter. Once.
  *
  *   import { enter } from './motion.js';
  *   enter();

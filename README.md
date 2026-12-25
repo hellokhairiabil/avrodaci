@@ -61,7 +61,7 @@ Ada dua. **Enter:** konten fade in sambil naik. **Grow:** warna baru mulai dari 
 </script>
 ```
 
-Enter mulai waktu bagian atas kontennya sampai seperempat layar dari bawah, sekali aja. Yang sudah ada di layar waktu halamannya dibuka langsung main. Kalau JavaScript-nya gagal dimuat, kontennya tetap muncul.
+Enter mulai begitu bagian atas kontennya naik 12% dari bawah layar, sekali aja. Angkanya bisa diubah di awal `motion.js`. Yang sudah ada di layar waktu halamannya dibuka langsung main. Kalau JavaScript-nya gagal dimuat, kontennya tetap muncul.
 
 ## Guidelines
 

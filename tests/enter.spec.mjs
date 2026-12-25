@@ -56,15 +56,15 @@ test('further down it waits, unseen, and enters once', async ({ page }) => {
 });
 
 for (const [name, height] of [['a line of text', 20], ['a card', 400], ['something many screens tall', 9000]]) {
-  test(`${name} starts when its top is a quarter of the way up the screen, and not before`, async ({ page }) => {
+  test(`${name} starts when its top is a little way up the screen, and not before`, async ({ page }) => {
     await show(page, `<div class="gap"></div><p class="av-enter" style="margin: 0; height: ${height}px">Halo</p><div class="gap"></div>`);
     await enter(page);
     const text = page.getByText('Halo');
-    // The screen is 600px tall, so the line lies 150px above its lower edge.
-    await scrollTo(page, 2000 - 600 + 145);
+    // The screen is 600px tall, so 12% is 72px.
+    await scrollTo(page, 2000 - 600 + 67);
     await page.waitForTimeout(150);
     expect(await style(text, 'opacity')).toBe('0');
-    await scrollTo(page, 2000 - 600 + 155);
+    await scrollTo(page, 2000 - 600 + 77);
     await expect.poll(() => moving(text)).toEqual(['av-enter']);
   });
 }
@@ -79,7 +79,7 @@ test('coming from below, it is there as soon as it is on screen', async ({ page 
   await settled(text);
 });
 
-test('what is on the first screen is left alone, also in its last quarter', async ({ page }) => {
+test('what is on the first screen is left alone, also at its lower edge', async ({ page }) => {
   await show(page, '<div style="height: 560px"></div><p class="av-enter" style="margin: 0">Halo</p><div class="gap"></div>');
   const text = page.getByText('Halo');
   await settled(text);
@@ -88,8 +88,8 @@ test('what is on the first screen is left alone, also in its last quarter', asyn
   expect(await moving(text)).toEqual([]);
 });
 
-test('something that is opened in the last quarter of a page is not left out', async ({ page }) => {
-  await show(page, '<div style="height: 500px"></div><p class="av-enter" style="margin: 0" hidden>Halo</p>');
+test('something that is opened at the end of a page is not left out', async ({ page }) => {
+  await show(page, '<div style="height: 560px"></div><p class="av-enter" style="margin: 0" hidden>Halo</p>');
   await enter(page);
   await page.getByText('Halo').evaluate(el => (el.hidden = false));
   await settled(page.getByText('Halo'));
@@ -151,13 +151,13 @@ for (const [name, body] of [
 test('what cannot be seen yet cannot be pressed by accident', async ({ page }) => {
   await show(page, '<div class="gap"></div><a class="av-enter" href="#beli" style="display: block; height: 60px">Beli</a><div class="gap"></div>');
   await enter(page);
-  const under = () => page.evaluate(() => document.elementFromPoint(20, innerHeight - 60).tagName);
-  await scrollTo(page, 2000 - 600 + 90);
+  const under = () => page.evaluate(() => document.elementFromPoint(20, innerHeight - 40).tagName);
+  await scrollTo(page, 2000 - 600 + 65);
   await page.waitForTimeout(150);
   expect(await under()).not.toBe('A');
   await scrollTo(page, 2000 - 600 + 300);
   await settled(page.getByText('Beli'));
-  await scrollTo(page, 2000 - 600 + 90);
+  await scrollTo(page, 2000 - 600 + 65);
   expect(await under()).toBe('A');
 });
 
@@ -169,7 +169,7 @@ for (const [name, inside] of [
     await show(page, `<button>Awal</button><div class="gap"></div>${inside}<div class="gap"></div>`);
     await enter(page);
     // On the screen, but still under the line. The browser sees no reason to scroll any further.
-    await scrollTo(page, 2020 - 600 + 90);
+    await scrollTo(page, 2020 - 600 + 60);
     await page.waitForTimeout(150);
     const button = page.getByRole('button', { name: 'Beli' });
     const part = page.locator('.av-enter', { has: button });
