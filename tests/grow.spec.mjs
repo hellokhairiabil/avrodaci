@@ -37,7 +37,8 @@ test('the new look grows out of the spot that was pressed', async ({ page }) => 
   await page.evaluate(async () => {
     const [circle] = document.getAnimations();
     const radius = () => parseFloat(getComputedStyle(document.documentElement, '::view-transition-new(root)').clipPath.slice('circle('.length));
-    circle.pause();
+    // Almost standing still. If it really stood still, Safari would call the whole transition finished.
+    circle.playbackRate = 0.0001;
     circle.currentTime = 0;
     while (radius() < 40) circle.currentTime += 1;
   });
@@ -64,7 +65,7 @@ test('afterwards nothing is left behind, so other page transitions look the way 
   await page.getByRole('button').click();
   await page.evaluate(() => done);
   expect(await growing(page)).toEqual([]);
-  expect(await page.evaluate(() => [document.documentElement.getAttribute('style'), changes, document.documentElement.getAttributeNames()])).toEqual(['', 1, ['lang', 'data-av-theme', 'style']]);
+  expect(await page.evaluate(() => [document.documentElement.getAttribute('style'), changes, document.documentElement.getAttributeNames().sort()])).toEqual(['', 1, ['data-av-theme', 'lang', 'style']]);
 });
 
 for (const [name, press] of [['mouse', page => page.mouse.click(170, 80)], ['finger', page => page.touchscreen.tap(170, 80)]]) {
@@ -77,7 +78,7 @@ for (const [name, press] of [['mouse', page => page.mouse.click(170, 80)], ['fin
   await expect.poll(() => page.evaluate(() => changes)).toBe(2);
   await expect.poll(() => growing(page)).toMatchObject([{ from: 'circle(0px at 170px 80px)' }]);
   await page.evaluate(() => done);
-  expect(await page.evaluate(() => document.documentElement.getAttributeNames())).toEqual(['lang', 'data-av-theme', 'style']);
+  expect(await page.evaluate(() => document.documentElement.getAttributeNames().sort())).toEqual(['data-av-theme', 'lang', 'style']);
   expect(errors).toEqual([]);
   });
 }

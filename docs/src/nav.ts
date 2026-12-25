@@ -114,7 +114,11 @@ export function startNav() {
     find('.nothing').hidden = found;
   });
   search.addEventListener('keydown', event => {
-    if (event.key === 'Enter') list.querySelector<HTMLElement>('.chapter:not([hidden]) li:not([hidden]) a')?.click();
+    const first = event.key === 'Enter' && list.querySelector<HTMLElement>('.chapter:not([hidden]) li:not([hidden]) a');
+    if (!first) return;
+    // Safari keeps the field in view for as long as it has the focus, and would jump straight back.
+    first.focus({ preventScroll: true });
+    first.click();
   });
 
   document.addEventListener('keydown', event => {

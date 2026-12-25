@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const css = ['dist/tokens.css', 'src/components/button.css'].map(file => readFileSync(file, 'utf8')).join('\n');
 
-const show = (page, body) => page.setContent(`<!doctype html><html lang="id"><style>${css}</style><body style="padding: 60px">${body}</body></html>`);
+const show = (page, body) => page.setContent(`<!doctype html><html lang="id"><meta name="viewport" content="width=device-width"><style>${css}</style><body style="padding: 60px">${body}</body></html>`);
 const style = (locator, property, pseudo) => locator.evaluate((el, [p, ps]) => getComputedStyle(el, ps)[p], [property, pseudo]);
 const token = (page, name) =>
   page.evaluate(n => {

@@ -141,10 +141,6 @@
   }
 }
 
-:is([data-look='paper'], [data-look='button']) .rings svg + svg {
-  filter: drop-shadow(0 0.5cqw 1cqw color-mix(in srgb, var(--av-text) 18%, transparent));
-}
-
 @media (width < 48rem) {
   .cover {
     --size: 42cqw;
