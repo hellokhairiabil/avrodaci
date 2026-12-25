@@ -21,6 +21,10 @@ export const files: Record<string, string> = {
 export const copyButton = (what: string, label = 'Copy', look = 'av-button--outline av-button--sm') =>
   `<button type="button" class="av-button ${look} copy" data-copy="${what}" aria-label="Copy ${what}">${icon('copy')}${icon('check')}<span>${label}</span></button>`;
 
+/** For the files people keep next to their own. */
+export const downloadButton = (name: string) =>
+  `<button type="button" class="av-button av-button--outline av-button--sm download" data-download="${name}" aria-label="Download ${name}">${icon('down')}<span>Download</span></button>`;
+
 /** A piece of code with a button, which always copies what the block shows right now. HTML of a component needs its CSS as well. */
 export const code = (text: string, name = 'code', css = '') => `
   <figure class="code av-enter"><pre tabindex="0"><code>${text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code></pre>
@@ -41,9 +45,20 @@ async function write(text: string) {
   }
 }
 
+function save(name: string) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([files[name]]));
+  link.download = name;
+  link.click();
+  // Not right away: Safari asks people first, and only then reads it.
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+}
+
 export function startCopying() {
   const status = find('#status');
   document.addEventListener('click', async event => {
+    const download = (event.target as Element).closest<HTMLElement>('[data-download]');
+    if (download) save(download.dataset.download!);
     const button = (event.target as Element).closest<HTMLElement>('[data-copy]');
     if (!button) return;
     const what = button.dataset.copy!;

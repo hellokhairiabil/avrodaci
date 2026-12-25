@@ -214,6 +214,15 @@ test('the copy buttons copy the real files, and whatever the code shows right no
   expect(await clipboard(page)).toBe('#4fc098');
 });
 
+test('the same files can be saved, under their own names', async ({ page }) => {
+  await open(page, 'quick-start');
+  for (const [name, file] of [['tokens.css', 'dist/tokens.css'], ['tokens.json', 'dist/tokens.json'], ['motion.css', 'src/motion.css'], ['motion.js', 'src/motion.js']]) {
+    const [saved] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: `Download ${name}` }).click()]);
+    expect(saved.suggestedFilename()).toBe(name);
+    expect(readFileSync(await saved.path(), 'utf8'), name).toBe(readFileSync(file, 'utf8'));
+  }
+});
+
 test('the copied button works on an empty page', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'the clipboard cannot be read');
   await open(page, 'button');

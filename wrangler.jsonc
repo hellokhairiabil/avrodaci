@@ -2,5 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "avrodaci",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // One address for everyone. Without this every version would get a public one of its own.
+  "preview_urls": false,
   "assets": { "directory": "./dist-docs" }
 }
