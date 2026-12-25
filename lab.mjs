@@ -1,5 +1,5 @@
 // One run on GitHub, to see in Safari's engine what cannot be seen from here.
-import { execSync } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { chromium, devices, webkit } from '@playwright/test';
 
@@ -25,101 +25,152 @@ const attempt = async (name, run) => {
 const safari = devices['Desktop Safari'];
 say('version', browser.version());
 
-// 1. Meter: what the engine makes of the two suspects.
-await attempt('meter', async () => {
-  const page = await browser.newPage({ ...safari, viewport: { width: 700, height: 500 } });
-  const meter = (amount, more = '') => `<div class="av-meter ${more}" role="meter" style="--av-meter: ${amount}; width: 200px"></div>`;
-  for (const amount of ['64%', '100%', '140%', '0.2%', '0.005%', '0%', '-20%']) {
-    await page.setContent(html(meter(amount)));
-    say(`meter ${amount}`, await page.evaluate(() => {
-      const { opacity, width, height, display, backgroundColor, borderTopColor, borderTopWidth } = getComputedStyle(document.querySelector('.av-meter'), '::before');
-      return { dpr: devicePixelRatio, opacity, width, height, display, backgroundColor, borderTopColor, borderTopWidth };
-    }));
+
+const VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">';
+
+/** For every bar: how many of its 200 pixels are painted, from a picture. */
+const painted = async (page, options = {}) => {
+  const source = (await page.screenshot({ scale: 'css', ...options })).toString('base64');
+  return page.evaluate(async text => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${text}`;
+    await image.decode();
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    context.drawImage(image, 0, 0);
+    return [...document.querySelectorAll('.av-meter')].map(bar => {
+      const { left, top } = bar.getBoundingClientRect();
+      const { data } = context.getImageData(left, top + 6, 200, 1);
+      let end = 0;
+      // The empty track is the canvas colour, #f6faee.
+      while (end < 200 && !(data[end * 4] === 246 && data[end * 4 + 1] === 250 && data[end * 4 + 2] === 238)) end++;
+      return end;
+    });
+  }, source);
+};
+
+// 1. Does the bar travel, or does it freeze and jump? The way it is now next to simpler ways to say the same.
+const WAYS = {
+  now: '',
+  'min-width and max-width': 'width: var(--_amount); min-width: var(--_size); max-width: 100%;',
+  'clamp, only width moves': 'transition-property: width;',
+  'max() alone': 'width: max(var(--_size), var(--_amount));',
+};
+const bars = html(
+  Object.keys(WAYS).map((_, i) => `<div class="av-meter way${i}" role="meter" style="--av-meter: 20%; width: 200px; margin: 20px"></div>`).join(''),
+  VIEWPORT,
+).replace('</style>', `${Object.values(WAYS).map((rule, i) => `.way${i}::before { ${rule} }`).join(' ')}</style>`);
+for (const wait of [0, 1500]) {
+  await attempt(`moving, ${wait}ms after opening`, async () => {
+    const page = await browser.newPage({ ...safari, viewport: { width: 300, height: 200 } });
+    await page.setContent(bars);
+    await page.waitForTimeout(wait);
+    const seen = await page.evaluate(async () => {
+      const all = [...document.querySelectorAll('.av-meter')];
+      const read = () => all.map(el => Math.round(parseFloat(getComputedStyle(el, '::before').width)));
+      const rows = [[0, ...read()]];
+      const start = performance.now();
+      all.forEach(el => el.style.setProperty('--av-meter', '80%'));
+      let frames = 0;
+      while (performance.now() - start < 800) {
+        await new Promise(done => requestAnimationFrame(done));
+        frames++;
+        const now = Math.round(performance.now() - start);
+        if (now - rows.at(-1)[0] >= 60) rows.push([now, ...read()]);
+      }
+      return { frames, rows };
+    });
+    say(`moving, ${wait}ms after opening: [ms, ${Object.keys(WAYS).join(' | ')}]`, seen);
+    await page.close();
+  });
+}
+await attempt('painted', async () => {
+  const page = await browser.newPage({ ...safari, viewport: { width: 300, height: 200 } });
+  await page.setContent(bars.replace('</style>', ':root { --av-dur-slow: 6000ms !important; }</style>'));
+  await page.waitForTimeout(1000);
+  await page.evaluate(() => document.querySelectorAll('.av-meter').forEach(el => el.style.setProperty('--av-meter', '80%')));
+  const rows = [];
+  const start = Date.now();
+  for (let i = 0; i < 8; i++) {
+    rows.push([Date.now() - start, ...(await painted(page))]);
+    await page.waitForTimeout(300);
   }
-  // Halfway there: does the width really travel?
-  await page.setContent(html(meter('20%')));
-  say('meter on its way from 40px to 160px', await page.evaluate(async () => {
-    const el = document.querySelector('.av-meter');
-    const read = () => [getComputedStyle(el, '::before').width, getComputedStyle(el, '::before').opacity];
-    const seen = [read()];
-    el.style.setProperty('--av-meter', '80%');
-    for (let i = 0; i < 8; i++) {
-      await new Promise(done => setTimeout(done, 90));
-      seen.push(read());
-    }
-    el.style.setProperty('--av-meter', '0%');
-    for (let i = 0; i < 8; i++) {
-      await new Promise(done => setTimeout(done, 90));
-      seen.push(read());
-    }
-    return seen;
-  }));
-  await page.emulateMedia({ forcedColors: 'active' });
-  say('high contrast mode is on', await page.evaluate(() => matchMedia('(forced-colors: active)').matches));
+  say('painted while a slow one is on its way: [ms, ways]', rows);
   await page.close();
 });
 
-// 2. Everything in one picture: one card under the mouse, one with the focus.
-await attempt('picture', async () => {
-  const page = await browser.newPage({ ...safari, viewport: { width: 720, height: 420 } });
-  const image = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#4fc098"/></svg>')}`;
-  const card = media => `<article class="av-card" style="width: 200px">${media}<h2 class="av-card__title"><a class="av-card__link" href="#x">Teh melati</a></h2><p>Seduh tiga menit.</p></article>`;
-  const row = (amount, more = '') => `<div class="av-meter ${more}" role="meter" style="--av-meter: ${amount}"></div>`;
-  await page.setContent(html(`<div style="padding: 20px; background: var(--av-canvas); display: grid; gap: 20px">
-    <div style="display: flex; gap: 20px">
-      ${card('<svg class="av-card__media" viewBox="0 0 320 180"><rect width="320" height="180" fill="#e3f4a0"/></svg>')}
-      ${card(`<img class="av-card__media" src="${image}" alt="">`)}
-      ${card('<div class="av-card__media"><div style="height: 300px; background: #b3261e"></div></div>')}
-    </div>
-    <div><span class="av-badge">Draf</span> <span class="av-badge av-badge--highlight">3</span> <span class="av-badge av-badge--danger"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 4 8 8m0-8-8 8"/></svg>Gagal</span> <span class="av-badge av-badge--inverse">118</span></div>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px">${row('64%')}${row('92%', 'av-meter--danger')}${row('0.2%')}${row('0%')}${row('100%')}${row('140%', 'av-meter--danger')}</div></div>`));
-  await page.evaluate(() => document.fonts.load("500 12px 'Mona Sans'"));
-  await page.locator('.av-card__link').nth(1).focus();
-  await page.keyboard.press(local ? 'Tab' : 'Alt+Tab');
-  const { x, y } = await page.locator('.av-card').first().boundingBox();
-  await page.mouse.move(x + 100, y + 150);
-  await page.waitForTimeout(400);
-  say('focus', await page.evaluate(() => [...document.querySelectorAll('.av-card')].map(el => [getComputedStyle(el).outlineStyle, getComputedStyle(el).translate, getComputedStyle(el.querySelector('a')).outlineStyle])));
-  picture('all', await page.screenshot());
-  await page.close();
-});
-
-// 3. Card on a touch screen: which press gets lost, and is it the card?
+// 2. Tapping, on a page that is not zoomed out.
 const THINGS = {
-  card: '<article class="av-card" style="width: 300px"><h2 class="av-card__title"><a class="av-card__link" href="#teh">Teh melati</a></h2><p>Seduh tiga menit, jangan lebih.</p></article>',
-  link: '<a href="#teh" style="display: block; width: 300px; height: 100px">Teh melati</a>',
-  button: '<button class="av-button" style="width: 300px; height: 100px">Teh melati</button>',
+  card: '<article class="av-card" style="width: 270px"><h2 class="av-card__title"><a class="av-card__link" href="#teh">Teh melati</a></h2><p>Seduh tiga menit, jangan lebih.</p></article>',
+  link: '<a href="#teh" style="display: block; width: 270px; height: 100px">Teh melati</a>',
+  button: '<button class="av-button" style="width: 270px; height: 100px">Teh melati</button>',
 };
-const mouse = async (page, x, y) => {
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.evaluate(() => document.body.offsetWidth);
-  await page.mouse.up();
-};
-const tap = (page, x, y) => page.touchscreen.tap(x, y);
-const rest = page => page.waitForTimeout(900);
-const ORDERS = { mouse: [mouse], tap: [tap], 'mouse, tap': [mouse, tap], 'mouse, rest, tap': [mouse, rest, tap], 'tap, tap': [tap, tap], 'tap, rest, tap': [tap, rest, tap], 'tap, mouse': [tap, mouse], 'mouse, mouse': [mouse, mouse] };
 for (const [thing, body] of Object.entries(THINGS)) {
-  for (const [order, steps] of Object.entries(ORDERS)) {
-    if (thing !== 'card' && !['mouse, tap', 'tap, tap', 'tap'].includes(order)) continue;
-    await attempt(`${thing}: ${order}`, async () => {
+  for (const how of ['touchscreen.tap', 'locator.tap', 'mouse, then tap']) {
+    await attempt(`${thing}: ${how}`, async () => {
       const context = await browser.newContext({ ...safari, hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
       const page = await context.newPage();
-      await page.setContent(html(`<div style="padding: 60px">${body}</div>`));
+      await page.setContent(html(`<div style="padding: 60px">${body}</div>`, VIEWPORT));
       await page.evaluate(() => {
         window.log = [];
-        for (const type of ['touchstart', 'touchend', 'touchcancel', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'dragstart'])
+        for (const type of ['touchstart', 'touchend', 'touchcancel', 'mousedown', 'mouseup', 'click'])
           addEventListener(type, event => {
             if (type === 'click') event.preventDefault();
-            window.log.push([type, event.target.className || event.target.tagName, Math.round(event.clientX ?? event.changedTouches?.[0].clientX), Math.round(event.clientY ?? event.changedTouches?.[0].clientY), event.detail].join(' '));
+            window.log.push(`${type} ${event.target.className || event.target.tagName}`);
           }, true);
       });
-      const { x, y, width, height } = await page.locator('.av-card, a, button').first().boundingBox();
-      for (const step of steps) await step(page, x + width / 2, y + height / 2);
+      const thingOnPage = page.locator('.av-card, a, button').first();
+      const { x, y, width, height } = await thingOnPage.boundingBox();
+      const [left, top] = [x + width / 2, y + height / 2];
+      if (how.startsWith('mouse')) await page.mouse.click(left, top);
+      if (how === 'locator.tap') await page.locator('a, button').first().tap();
+      else await page.touchscreen.tap(left, top);
       await page.waitForTimeout(400);
-      say(`${thing}: ${order}`, { at: [x + width / 2, y + height / 2].map(Math.round), innerWidth: await page.evaluate(() => innerWidth), log: await page.evaluate(() => window.log) });
+      const state = await page.evaluate(() => ({ innerWidth, hover: matchMedia('(hover: hover)').matches, log: window.log }));
+      say(`${thing}: ${how}`, state);
       await context.close();
     });
   }
 }
+
+// 3. Bars and badges, large enough to judge.
+await attempt('picture', async () => {
+  const page = await browser.newPage({ ...safari, viewport: { width: 560, height: 230 } });
+  const row = (amount, more = '') => `<div class="av-meter ${more}" role="meter" style="--av-meter: ${amount}"></div>`;
+  const icon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">';
+  await page.setContent(html(`<div style="padding: 20px; display: grid; gap: 20px">
+    <div><span class="av-badge">Draf</span> <span class="av-badge av-badge--highlight">${icon}<path d="m3.5 8.5 3 3 6-7"/></svg>Aktif</span> <span class="av-badge av-badge--danger">${icon}<path d="m4 4 8 8m0-8-8 8"/></svg>Gagal</span> <span class="av-badge av-badge--inverse">Baru</span> <span class="av-badge">3</span> <span class="av-badge av-badge--highlight">8</span> <span class="av-badge">11</span> <span class="av-badge">88</span></div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px">${row('64%')}${row('92%', 'av-meter--danger')}${row('0.2%')}${row('0%')}${row('100%')}${row('140%', 'av-meter--danger')}</div>
+    <div class="av-meter-group"><span class="av-meter__label">Penyimpanan</span><span class="av-meter__value">6,4 dari 10 GB</span>${row('64%')}</div></div>`));
+  await page.evaluate(() => document.fonts.load("500 12px 'Mona Sans'"));
+  picture('bars', await page.screenshot());
+  await page.close();
+});
+
+// 4. My parts of the docs, the way they go online.
+const server = spawn('npx', ['vite', 'preview', '--port', '4311', '--strictPort'], { stdio: 'ignore', detached: true });
+await new Promise(done => setTimeout(done, 2500));
+for (const [size, options] of [['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ['laptop', { viewport: { width: 1280, height: 800 } }]]) {
+  await attempt(`docs on a ${size}`, async () => {
+    const context = await browser.newContext({ ...safari, ...options, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', error => say('docs ERROR', error.message));
+    await page.goto('http://localhost:4311/#badge');
+    await page.evaluate(() => document.fonts.ready);
+    for (const id of ['badge', 'card', 'meter']) {
+      await page.evaluate(name => {
+        for (const input of document.querySelectorAll(`#${name} .playground input`)) {
+          if (input.name === 'icon' || input.name === 'button') input.checked = true;
+          if (input.name === 'used') input.value = '9.2';
+        }
+        document.querySelector(`#${name} .playground input`).dispatchEvent(new Event('input', { bubbles: true }));
+      }, id);
+      await page.waitForTimeout(150);
+      const stage = page.locator(`#${id} .playground`);
+      say(`docs ${size} ${id}`, await stage.evaluate(el => ({ over: document.documentElement.scrollWidth - document.documentElement.clientWidth, box: [Math.round(el.getBoundingClientRect().width), Math.round(el.getBoundingClientRect().height)], text: el.querySelector('.view').innerText.replace(/\s+/g, ' ') })));
+      picture(`${size}-${id}`, await stage.screenshot({ scale: 'css' }));
+    }
+    await context.close();
+  });
+}
+try { process.kill(-server.pid); } catch { say('the server was gone already', true); }
 await browser.close();
