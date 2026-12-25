@@ -13,7 +13,8 @@ const meter = (amount, variant = '') =>
 
 /** One row of pixels across the frame, from a picture of it. This is what people see, however it was drawn. */
 const pixels = async (page, y) => {
-  const picture = (await page.locator('#frame').screenshot({ animations: 'disabled' })).toString('base64');
+  // One pixel for every CSS pixel, also in a browser that draws everything twice as sharp.
+  const picture = (await page.locator('#frame').screenshot({ animations: 'disabled', scale: 'css' })).toString('base64');
   return page.evaluate(
     async ([source, row]) => {
       const image = new Image();
