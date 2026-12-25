@@ -1,0 +1,156 @@
+/*
+  <span class="av-tip">
+    <button class="av-button" aria-describedby="tip-1">Arsipkan</button>
+    <span class="av-tooltip" role="tooltip" id="tip-1">Bisa dibuka lagi kapan saja.</span>
+  </span>
+
+  Letak    di atas tombolnya. Pakai av-tooltip--bottom kalau maunya di bawah. Kalau nggak muat, dia pindah sisi sendiri.
+  Muncul   waktu kursornya diam sebentar di tombol, waktu tombolnya kena fokus dari keyboard, dan waktu diketuk.
+  Ditutup  data-av-closed di av-tip, buat Escape. Itu butuh JavaScript, dan skripnya ada di docs.
+*/
+@layer av.components {
+  /* Without this the browser does not know it is a length, and jumps instead of moving. */
+  @property --_tip-shift {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  .av-tip {
+    /* Just enough for the arrow to stay clear of the focus ring. */
+    --_gap: 0.625rem;
+
+    position: relative;
+    display: inline-flex;
+  }
+
+  .av-tooltip,
+  .av-tip::after {
+    position: absolute;
+    z-index: 10;
+    left: 50%;
+    display: none;
+    background: var(--av-inverse-bg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--av-dur-fast) var(--av-ease-out), display var(--av-dur-fast) allow-discrete;
+  }
+
+  .av-tooltip {
+    bottom: 100%;
+    box-sizing: border-box;
+    width: max-content;
+    /* A letter is about half an em wide, so this is some 28 of them. ch counts zeros, and those are much wider. */
+    max-width: min(14em + 2 * var(--av-space-3), 100vw - 2 * var(--av-space-2));
+    /* The movement sits in these two, because they change places when the tooltip does. */
+    margin-block: calc(var(--av-space-2) + var(--_tip-shift)) calc(var(--_gap) - var(--_tip-shift));
+    padding: calc(var(--av-space-2) - 1px) calc(var(--av-space-3) - 1px);
+    /* Not to be seen, except in high contrast mode, where the background is gone. */
+    border: 1px solid transparent;
+    border-radius: var(--av-radius-sm);
+    box-shadow: var(--av-shadow-float);
+    color: var(--av-inverse-text);
+    font: var(--av-font-weight-medium) var(--av-font-size-xs) / var(--av-line-height-normal) var(--av-font-ui);
+    font-variant-ligatures: no-common-ligatures;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    translate: -50%;
+  }
+
+  .av-tooltip--bottom {
+    top: 100%;
+    bottom: auto;
+    margin-block: calc(var(--_gap) - var(--_tip-shift)) calc(var(--av-space-2) + var(--_tip-shift));
+  }
+
+  /* Fills the gap on both sides, so the pointer can cross over without losing the tooltip. */
+  .av-tooltip::before {
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--_gap) * -1 - 1px) 0;
+    content: '';
+  }
+
+  /* The arrow: a square on its corner, with its middle on the edge of the tooltip. */
+  .av-tip::after {
+    bottom: calc(100% + var(--_gap) - var(--_tip-shift));
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 1px;
+    rotate: 45deg;
+    translate: -50% 50%;
+    content: '';
+  }
+
+  .av-tip:where(:has(> .av-tooltip--bottom))::after {
+    top: calc(100% + var(--_gap) - var(--_tip-shift));
+    bottom: auto;
+    translate: -50% -50%;
+  }
+
+  /* On a phone, :hover stays on after a tap. Here that is what we want: an iPhone does not focus a button that is tapped. */
+  .av-tip:is(:hover, :has(:focus-visible)):not([data-av-closed]) {
+    & > .av-tooltip,
+    &::after {
+      display: block;
+      opacity: 1;
+      pointer-events: auto;
+      transition: none;
+      animation: av-tooltip var(--av-dur-base) var(--av-ease-out) backwards;
+    }
+  }
+
+  /* A pointer that only passes by should not set it off. */
+  @media (hover: hover) {
+    .av-tip:hover:not(:has(:focus-visible)) {
+      & > .av-tooltip,
+      &::after {
+        animation-delay: calc(var(--av-dur-base) * 2);
+      }
+    }
+  }
+
+  @keyframes av-tooltip {
+    from {
+      visibility: hidden;
+      opacity: 0;
+      --_tip-shift: var(--av-space-1);
+    }
+  }
+
+  /* Tied to the button, but measured against the screen: it moves aside at the edges, and changes sides when there is no room. */
+  @supports (anchor-scope: --av-tip) {
+    .av-tip {
+      anchor-name: --av-tip;
+      anchor-scope: --av-tip, --av-tooltip;
+    }
+
+    .av-tooltip,
+    .av-tip::after {
+      position: fixed;
+      inset: auto;
+      position-anchor: --av-tip;
+    }
+
+    .av-tooltip {
+      width: auto;
+      margin-inline: var(--av-space-2);
+      translate: none;
+      anchor-name: --av-tooltip;
+      position-area: top;
+      position-try-fallbacks: flip-block;
+    }
+
+    .av-tooltip--bottom {
+      position-area: bottom;
+    }
+
+    /* On the edge that faces the button, whichever that is, and above the middle of the button, but never past a corner. */
+    .av-tip::after {
+      top: clamp(anchor(--av-tooltip top), anchor(center), anchor(--av-tooltip bottom));
+      left: clamp(anchor(--av-tooltip left) + var(--av-space-3), anchor(center), anchor(--av-tooltip right) - var(--av-space-3));
+      translate: -50% -50%;
+    }
+  }
+}

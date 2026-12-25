@@ -1,0 +1,131 @@
+/*
+  <article class="av-card">
+    <img class="av-card__media" src="teh.jpg" alt="" />
+    <h3 class="av-card__title"><a class="av-card__link" href="/teh-melati">Teh melati</a></h3>
+    <p>Isinya bebas.</p>
+  </article>
+
+  Gambar         av-card__media, boleh nggak ada. Bisa img, video, svg, atau div. Bentuknya 16:9, ganti lewat aspect-ratio.
+  Bisa ditekan   av-card__link di dalam judulnya. Seluruh kartunya jadi link, tapi buat pembaca layar namanya tetap judulnya saja.
+                 Link dan tombol lain di dalam kartu tetap jalan sendiri.
+  Mati           Hapus href dari link-nya. Kartunya jadi kartu biasa.
+*/
+@layer av.components {
+  .av-card {
+    --_pad: var(--av-space-4);
+    --_gap: var(--av-space-3);
+    --_lift: 6px;
+
+    position: relative;
+    /* What lies on top inside the card should not end up on top of the rest of the page. */
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: var(--_gap);
+    box-sizing: border-box;
+    min-width: 0;
+    /* No overflow: hidden to round off the picture. That would also cut off the focus ring of a button near the edge. */
+    padding: var(--_pad);
+    border: 1px solid var(--av-border);
+    border-radius: var(--av-radius-lg);
+    background: var(--av-surface);
+    box-shadow: var(--av-shadow-card);
+    color: var(--av-text);
+    font: var(--av-font-weight-normal) var(--av-font-size-md) / var(--av-line-height-normal) var(--av-font-body);
+    overflow-wrap: break-word;
+    transition-property: border-color, box-shadow, translate;
+    transition-duration: var(--av-dur-base);
+    transition-timing-function: var(--av-ease-out);
+  }
+
+  /* The gap does the spacing. Without any weight, so whatever the page says about its own content wins. */
+  :where(.av-card > *) {
+    margin: 0;
+  }
+
+  .av-card__media {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    /* Many pages say max-width: 100% for pictures. A minimum wins from that. */
+    min-width: calc(100% + 2 * var(--_pad));
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin: calc(-1 * var(--_pad)) calc(-1 * var(--_pad)) calc(var(--_pad) - var(--_gap));
+    overflow: clip;
+    border-radius: calc(var(--av-radius-lg) - 1px) calc(var(--av-radius-lg) - 1px) 0 0;
+    /* What people see until the picture is there. */
+    background-color: var(--av-surface-hover);
+    object-fit: cover;
+  }
+
+  .av-card__title {
+    margin: 0;
+    font: var(--av-font-weight-strong) var(--av-font-size-lg) / var(--av-line-height-tight) var(--av-font-ui);
+    font-variant-ligatures: no-common-ligatures;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* It belongs to what comes after it, so it sits a little closer. */
+  .av-card__title:not(:last-child) {
+    margin-block-end: calc(-1 * var(--av-space-1));
+  }
+
+  .av-card__link {
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The link stretches over the whole card, edge included. Its name stays the title. */
+  .av-card__link[href]::after {
+    position: absolute;
+    inset: -1px;
+    border-radius: var(--av-radius-lg);
+    content: '';
+  }
+
+  /* Everything else that can be pressed lies above it. Without any weight, so a component keeps its own position. */
+  :where(.av-card :is(a, button, input, select, textarea, label, summary, [tabindex]):not(.av-card__link)) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* On a phone, :hover stays on after a tap. */
+  @media (hover: hover) {
+    .av-card:has(.av-card__link[href]):hover {
+      box-shadow: var(--av-shadow-float);
+      translate: 0 calc(-1 * var(--_lift));
+    }
+
+    /* The card goes up, but the link still reaches down to where it was. Otherwise the card slips away from a mouse at its lower edge, falls back, and starts all over. */
+    .av-card:hover .av-card__link[href]::after {
+      bottom: calc(-1px - var(--_lift));
+    }
+  }
+
+  /* Down at once. The darker edge is for a finger: there the card was never up. */
+  .av-card:has(.av-card__link[href]:active) {
+    border-color: var(--av-border-control);
+    box-shadow: var(--av-shadow-card);
+    translate: none;
+    transition: none;
+  }
+
+  /* The same the other way around: the upper edge sinks away from under the mouse, and the press should still count. */
+  .av-card .av-card__link[href]:active::after {
+    inset-block: calc(-1px - var(--_lift)) -1px;
+  }
+
+  /* Around everything that can be pressed, not only around the title. */
+  .av-card:has(.av-card__link:focus-visible) {
+    outline: 2px solid var(--av-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* !important, because many pages draw a ring on everything that has the focus, and that would be a second one. */
+  .av-card:has(.av-card__link:focus-visible) .av-card__link {
+    outline: none !important;
+  }
+}
