@@ -9,49 +9,19 @@
   Ditutup  data-av-closed di av-tip, buat Escape. Itu butuh JavaScript, dan skripnya ada di docs.
 */
 @layer av.components {
-  /* How far it still has to move. Registered, or it would jump. And inherited, so it can run on av-tip:
-     on the tooltip itself Safari loses it when the tooltip changes sides. */
+  /* Without this the browser does not know it is a length, and jumps instead of moving. */
   @property --_tip-shift {
     syntax: '<length>';
-    inherits: true;
+    inherits: false;
     initial-value: 0px;
   }
 
   .av-tip {
-    /* Closed. Whatever opens it only swaps these. */
-    --_show: none;
-    --_seen: 0;
-    --_tip-shift: var(--av-space-1);
-    --_arrow: 0.4375rem;
     /* Just enough for the arrow to stay clear of the focus ring. */
     --_gap: 0.625rem;
 
     position: relative;
     display: inline-flex;
-    transition: --_tip-shift var(--av-dur-base) var(--av-ease-out);
-    transition-delay: var(--_wait, initial);
-  }
-
-  .av-tip:is(:hover, :has(:focus-visible)):not([data-av-closed]) {
-    --_show: block;
-    --_seen: 1;
-    --_tip-shift: 0px;
-  }
-
-  /* After a tap the button has the focus, but not :focus-visible. An iPhone gives it no focus at all. There :hover stays on instead. */
-  @media (hover: none) {
-    .av-tip:focus-within:not([data-av-closed]) {
-      --_show: block;
-      --_seen: 1;
-      --_tip-shift: 0px;
-    }
-  }
-
-  /* A pointer that only passes by should not set it off. */
-  @media (hover: hover) {
-    .av-tip:hover:not(:has(:focus-visible)) {
-      --_wait: calc(var(--av-dur-base) * 2);
-    }
   }
 
   .av-tooltip,
@@ -59,10 +29,11 @@
     position: absolute;
     z-index: 10;
     left: 50%;
-    display: var(--_show);
+    display: none;
     background: var(--av-inverse-bg);
-    animation: av-tooltip var(--av-dur-base) var(--av-ease-out) backwards;
-    animation-delay: var(--_wait, initial);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--av-dur-fast) var(--av-ease-out), display var(--av-dur-fast) allow-discrete;
   }
 
   .av-tooltip {
@@ -84,10 +55,7 @@
     text-align: center;
     text-wrap: balance;
     overflow-wrap: anywhere;
-    opacity: var(--_seen);
     translate: -50%;
-    /* Only the tooltip fades out, the arrow goes at once. Safari hangs when the two fade while one is tied to the other. */
-    transition: opacity var(--av-dur-fast) var(--av-ease-out), display var(--av-dur-fast) allow-discrete;
   }
 
   .av-tooltip--bottom {
@@ -107,8 +75,8 @@
   /* The arrow: a square on its corner, with its middle on the edge of the tooltip. */
   .av-tip::after {
     bottom: calc(100% + var(--_gap) - var(--_tip-shift));
-    width: var(--_arrow);
-    height: var(--_arrow);
+    width: 0.4375rem;
+    height: 0.4375rem;
     border-radius: 1px;
     rotate: 45deg;
     translate: -50% 50%;
@@ -121,15 +89,38 @@
     translate: -50% -50%;
   }
 
+  /* On a phone, :hover stays on after a tap. Here that is what we want: an iPhone does not focus a button that is tapped. */
+  .av-tip:is(:hover, :has(:focus-visible)):not([data-av-closed]) {
+    & > .av-tooltip,
+    &::after {
+      display: block;
+      opacity: 1;
+      pointer-events: auto;
+      transition: none;
+      animation: av-tooltip var(--av-dur-base) var(--av-ease-out) backwards;
+    }
+  }
+
+  /* A pointer that only passes by should not set it off. */
+  @media (hover: hover) {
+    .av-tip:hover:not(:has(:focus-visible)) {
+      & > .av-tooltip,
+      &::after {
+        animation-delay: calc(var(--av-dur-base) * 2);
+      }
+    }
+  }
+
   @keyframes av-tooltip {
     from {
       visibility: hidden;
       opacity: 0;
+      --_tip-shift: var(--av-space-1);
     }
   }
 
   /* Tied to the button, but measured against the screen: it moves aside at the edges, and changes sides when there is no room. */
-  @supports (anchor-scope: --av-tip) and (margin: anchor-size(height)) {
+  @supports (anchor-scope: --av-tip) {
     .av-tip {
       anchor-name: --av-tip;
       anchor-scope: --av-tip, --av-tooltip;
@@ -139,35 +130,27 @@
     .av-tip::after {
       position: fixed;
       inset: auto;
-      translate: none;
       position-anchor: --av-tip;
-      position-area: top;
-      position-try-fallbacks: flip-block;
     }
 
     .av-tooltip {
       width: auto;
       margin-inline: var(--av-space-2);
+      translate: none;
       anchor-name: --av-tooltip;
+      position-area: top;
+      position-try-fallbacks: flip-block;
     }
 
-    /* The arrow only asks the tooltip how tall it is. With that in its margins it takes up the same room, so the two change sides
-       together. Where the tooltip is would be the shorter way, but on a scrolled page Safari gets that wrong (webkit.org/b/328291). */
-    .av-tip::after {
-      margin-block: calc(var(--av-space-2) + var(--_tip-shift) + anchor-size(--av-tooltip height) - var(--_arrow) / 2)
-        calc(var(--_gap) - var(--_tip-shift) - var(--_arrow) / 2);
-      /* Never past a corner of the tooltip. */
-      margin-inline: var(--av-space-4);
-    }
-
-    .av-tooltip--bottom,
-    .av-tip:where(:has(> .av-tooltip--bottom))::after {
+    .av-tooltip--bottom {
       position-area: bottom;
     }
 
-    .av-tip:where(:has(> .av-tooltip--bottom))::after {
-      margin-block: calc(var(--_gap) - var(--_tip-shift) - var(--_arrow) / 2)
-        calc(var(--av-space-2) + var(--_tip-shift) + anchor-size(--av-tooltip height) - var(--_arrow) / 2);
+    /* On the edge that faces the button, whichever that is, and above the middle of the button, but never past a corner. */
+    .av-tip::after {
+      top: clamp(anchor(--av-tooltip top), anchor(center), anchor(--av-tooltip bottom));
+      left: clamp(anchor(--av-tooltip left) + var(--av-space-3), anchor(center), anchor(--av-tooltip right) - var(--av-space-3));
+      translate: -50% -50%;
     }
   }
 }
