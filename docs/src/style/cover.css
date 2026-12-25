@@ -69,7 +69,7 @@
   color: var(--on);
 }
 
-#atas {
+#top {
   --size: min(27cqw, 33svh);
   --y: 31%;
   min-height: max(34rem, 100svh - var(--av-space-4));
@@ -79,7 +79,7 @@
 .cover h1,
 .cover h2 {
   margin-left: -0.05em;
-  font-size: clamp(4rem, 13cqw, 14rem);
+  font-size: clamp(4rem, 11.4cqw, 13rem);
   line-height: 0.86;
   letter-spacing: -0.055em;
 }
@@ -124,6 +124,15 @@
   color: var(--on);
 }
 
+/* Lines and bright edges sink into the colour before they reach the words. */
+:is([data-look='logo'], [data-look='type'], [data-look='trail'], [data-look='night']) .rings::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 18rem;
+  background: linear-gradient(transparent, var(--a) 54%);
+}
+
 /* First the colour fills the cover, then one ring after another, then the words. */
 .cover:not([data-av-wait]) .rings svg {
   animation: ring calc(var(--av-dur-slow) * 2) var(--av-ease-out) calc(var(--i) * var(--av-stagger) * 1.5) backwards;
@@ -150,33 +159,38 @@
   }
 
   .cover h2 {
-    font-size: min(18cqw, 9rem);
+    font-size: min(15.6cqw, 9rem);
   }
 
-  #atas {
+  #top {
     --size: 42cqw;
     min-height: calc(100svh - 4rem);
   }
 }
 
 @media (width >= 48rem) {
-  #atas > div:last-child {
+  #top > div:last-child {
     display: flex;
     align-items: end;
     justify-content: space-between;
     gap: var(--av-space-8);
   }
 
-  #atas .av-button {
+  #top .av-button {
     flex: none;
     margin: 0;
   }
 }
 
 @media (width >= 80rem) {
-  .cover:not(#atas) {
-    grid-template-columns: auto minmax(0, 24rem);
+  .cover:not(#top) {
+    grid-template-columns: auto minmax(0, 20rem);
     align-items: end;
     justify-content: space-between;
+  }
+
+  /* "Components" is almost six times as wide as it is high, and it has to fit next to the words. */
+  .cover h2 {
+    font-size: min(11.4cqw, (100cqw - 2 * var(--gutter) - 23rem) / 5.9, 13rem);
   }
 }

@@ -284,7 +284,7 @@ test('it is simply there for people who turned animation off', async ({ page }) 
 
 test('with the script from the docs, Escape closes it until pointer and focus have both left', async ({ page }) => {
   await show(page, at(MIDDLE) + '<button>Lain</button>');
-  await page.addScriptTag({ content: readFileSync('docs/src/chapters/komponen/tooltip-escape.js', 'utf8') });
+  await page.addScriptTag({ content: readFileSync('docs/src/chapters/components/tooltip-escape.js', 'utf8') });
   const [button, tooltip] = parts(page);
   await button.hover();
   await expect(tooltip).toBeVisible();

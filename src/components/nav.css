@@ -1,5 +1,5 @@
 /*
-  <nav class="av-nav" aria-label="Utama">
+  <nav class="av-nav" aria-label="Main">
     <a href="/"><svg …></svg>Beranda</a>
     <a href="/pesanan" aria-current="page"><svg …></svg>Pesanan <span class="av-nav__count">12</span></a>
     <details class="av-nav__group" open>
@@ -8,9 +8,9 @@
     </details>
   </nav>
 
-  Halaman ini  aria-current="page" di satu link. Kalau grupnya ditutup, tandanya pindah ke judul grup.
-  Grup         details dan summary. Tulis open kalau harus terbuka dari awal.
-  Opsional     svg di depan teksnya, av-nav__count di belakangnya.
+  Current   aria-current="page" on one link. When its group is closed, the title of the group has the mark instead.
+  Group     details and summary. Write open if it has to start open.
+  Optional  An svg in front of the label, and av-nav__count behind it.
 */
 @layer av.components {
   .av-nav {

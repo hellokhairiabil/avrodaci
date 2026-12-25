@@ -30,15 +30,15 @@ const pagination = (now: number, total: number) => `<nav class="av-pagination" a
 export const section: Section = {
   id: 'pagination',
   title: 'Pagination',
-  note: 'Angkanya diam di tempat waktu halamannya ganti, jadi Berikutnya bisa ditekan berkali-kali tanpa dikejar. Kalau tempatnya sempit, semuanya diringkas jadi 5 dari 12.',
+  note: 'Angkanya diam di tempat waktu halamannya ganti, jadi Next bisa ditekan berkali-kali tanpa dikejar. Kalau container-nya sempit, semuanya diringkas jadi 5 dari 12.',
   words: 'av-pagination halaman nomor angka sebelumnya berikutnya prev next paging container query',
   body: `<div class="stage playground av-enter"><div class="view"><p role="status"></p><div class="place"></div></div>
-      <div class="tools">${slider('page-total', 'Jumlah halaman', 1, 40, 1, 12)}${slider('page-width', 'Lebar tempatnya', 260, 620, 10, 620)}</div></div>
-    ${code('', 'kode Pagination', 'pagination.css')}
+      <div class="tools">${slider('page-total', 'Total pages', 1, 40, 1, 12)}${slider('page-width', 'Container width', 260, 620, 10, 620)}</div></div>
+    ${code('', 'Pagination', 'pagination.css')}
     ${guide(
-      'Isinya panjang dan orang perlu balik ke tempat yang sama, misalnya daftar resep atau riwayat pesanan. Tiap halaman punya alamat sendiri.',
-      'Isinya cukup di satu halaman, atau urutannya nggak penting. Buat itu, satu tombol Muat lagi lebih gampang.',
-      'Orang menekan Berikutnya sambil melihat isinya, bukan tombolnya. Kalau tombolnya bergeser, tekanan kedua bisa kena yang lain.',
+      'Isinya panjang dan orang perlu balik ke tempat yang sama, misalnya list resep atau order history. Tiap halaman punya URL sendiri.',
+      'Isinya cukup satu halaman, atau urutannya nggak penting. Buat itu, satu button Load more lebih simpel.',
+      'Orang menekan Next sambil lihat isinya, bukan button-nya. Kalau button-nya geser, klik kedua bisa kena yang lain.',
     )}`,
   start(root) {
     const [stage, place, snippet] = [find('.stage', root), find('.place', root), find('.code code', root)];

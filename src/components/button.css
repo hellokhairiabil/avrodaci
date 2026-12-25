@@ -1,10 +1,10 @@
 /*
   <button class="av-button">Simpan</button>
 
-  Varian   av-button--outline, av-button--ghost
-  Ukuran   av-button--sm, av-button--lg
-  Memuat   aria-busy="true". Keyboard masih bisa menekannya, jadi kodenya tetap harus menolak kiriman kedua.
-  Mati     disabled. Di link: hapus href, lalu pasang aria-disabled="true".
+  Variant   av-button--outline, av-button--ghost
+  Size      av-button--sm, av-button--lg
+  Loading   aria-busy="true". The keyboard can still press it, so your code has to refuse the second one.
+  Disabled  disabled. On a link: take the href away, and add aria-disabled="true".
 */
 @layer av.components {
   .av-button {

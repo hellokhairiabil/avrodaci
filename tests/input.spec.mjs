@@ -393,7 +393,7 @@ test.describe('in the docs', () => {
     await expect(search).toBeInViewport({ ratio: 1 });
 
     // Without the hint there is no key either.
-    await part.getByLabel('Petunjuk tombol').uncheck();
+    await part.getByLabel('Shortcut hint').uncheck();
     await page.keyboard.press('/');
     await expect(part.getByRole('searchbox')).not.toBeFocused();
   });
@@ -408,9 +408,9 @@ test.describe('in the docs', () => {
       await show(empty, `<div style="width: ${(await shown.boundingBox()).width}px">${html}</div>`);
       expect(await measure(empty.locator('.av-input'), looks)).toEqual(await measure(shown, looks));
     };
-    for (const kind of ['Satu baris', 'Banyak baris']) {
-      await part.getByLabel(kind).check();
-      for (const state of ['Biasa', 'Salah', 'Baca saja', 'Mati']) {
+    for (const kind of ['Input', 'Textarea']) {
+      await part.getByRole('radio', { name: kind, exact: true }).check();
+      for (const state of ['Default', 'Invalid', 'Read-only', 'Disabled']) {
         await part.getByRole('radio', { name: state }).check();
         await page.mouse.move(0, 0);
         await compare(0);

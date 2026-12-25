@@ -39,15 +39,15 @@ function update(view: HTMLElement, html: string) {
 export const section: Section = {
   id: 'meter',
   title: 'Meter',
-  note: 'Seberapa penuh sesuatu yang ada batasnya. Isinya dari bahan yang sama dengan tombol utama.',
+  note: 'Seberapa penuh sesuatu yang ada limit-nya. Materialnya sama dengan primary button.',
   words: 'av-meter bar kuota penyimpanan batas penuh persen danger',
   body: `<div class="stage playground av-enter"><div class="view"></div>
-      <div class="tools">${toggle('text', 'Label dan angka', true)}${slider('used', 'Terpakai', 0, 12, 0.1, 6.4)}</div></div>
-    ${code('', 'kode Meter', 'meter.css')}
+      <div class="tools">${toggle('text', 'Label', true)}${slider('used', 'Value', 0, 12, 0.1, 6.4)}</div></div>
+    ${code('', 'Meter', 'meter.css')}
     ${guide(
-      'Jumlah dan batasnya sudah pasti: penyimpanan, kuota bulan ini, kursi yang sudah terisi.',
-      'Ada yang masih berjalan, misalnya foto yang sedang diunggah. Meter buat jumlah yang diam, bukan buat menunggu.',
-      'Merah saja gampang terlewat, jadi waktu hampir penuh isinya juga bergaris. Angkanya tetap ditulis, karena panjang batang cuma bisa dikira-kira.',
+      'Jumlah dan limit-nya sudah pasti: storage, kuota bulan ini, kursi yang sudah terisi.',
+      'Prosesnya masih jalan, misalnya upload foto. Itu tugasnya progress bar.',
+      'Merah aja gampang kelewat, jadi waktu hampir penuh fill-nya juga bergaris. Angkanya tetap ditulis, karena panjang bar cuma bisa dikira-kira.',
     )}`,
   start(root) {
     const [playground, snippet] = [find('.playground', root), find('.code code', root)];

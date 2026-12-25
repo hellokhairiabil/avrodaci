@@ -47,15 +47,15 @@ function menu({ here, open, icons, counts, long }: Menu) {
 export const section: Section = {
   id: 'nav',
   title: 'Nav',
-  note: 'Menu samping. Klik salah satu: garisnya pindah ke sana, hurufnya menebal, dan teks lainnya diam di tempat.',
+  note: 'Menu di sidebar. Klik salah satu: bar-nya geser ke sana, teksnya jadi bold, dan teks lainnya diam di tempat.',
   words: 'av-nav menu samping sidebar navigasi navigation grup details aria-current',
   body: `<div class="stage playground av-enter"><div class="view"></div>
-      <div class="tools">${toggle('icons', 'Ikon', true)}${toggle('counts', 'Angka', true)}${toggle('long', 'Label panjang')}${slider('width', 'Lebar', 160, 320, 4, 240)}</div></div>
-    ${code('', 'kode Nav', 'nav.css')}
+      <div class="tools">${toggle('icons', 'Icon', true)}${toggle('counts', 'Count', true)}${toggle('long', 'Long label')}${slider('width', 'Width', 160, 320, 4, 240)}</div></div>
+    ${code('', 'Nav', 'nav.css')}
     ${guide(
       'Orang bolak-balik di antara banyak halaman, dan perlu tahu lagi ada di mana.',
-      'Isinya perintah seperti Simpan atau Hapus. Itu tugas tombol. Kalau halamannya cuma dua atau tiga, link biasa di atas halaman sudah cukup.',
-      'Halaman yang terbuka punya tiga tanda: warna, huruf tebal, dan garis di kiri. Jadi tetap kelihatan buat orang yang susah membedakan warna.',
+      'Isinya action seperti Simpan atau Hapus. Itu tugasnya button. Kalau halamannya cuma dua atau tiga, link biasa di atas halaman sudah cukup.',
+      'Halaman yang aktif punya tiga tanda: warna, bold, dan bar di kiri. Jadi tetap kelihatan buat orang yang susah membedakan warna.',
     )}`,
   start(root) {
     const [playground, view, snippet] = [find('.playground', root), find('.view', root), find('.code code', root)];

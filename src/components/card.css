@@ -2,13 +2,13 @@
   <article class="av-card">
     <img class="av-card__media" src="teh.jpg" alt="" />
     <h3 class="av-card__title"><a class="av-card__link" href="/teh-melati">Teh melati</a></h3>
-    <p>Isinya bebas.</p>
+    <p>Anything you like.</p>
   </article>
 
-  Gambar         av-card__media, boleh nggak ada. Bisa img, video, svg, atau div. Bentuknya 16:9, ganti lewat aspect-ratio.
-  Bisa ditekan   av-card__link di dalam judulnya. Seluruh kartunya jadi link, tapi buat pembaca layar namanya tetap judulnya saja.
-                 Link dan tombol lain di dalam kartu tetap jalan sendiri.
-  Mati           Hapus href dari link-nya. Kartunya jadi kartu biasa.
+  Image      av-card__media, if you want one. An img, video, svg or div. It is 16:9, change that with aspect-ratio.
+  Clickable  av-card__link inside the title. The whole card becomes the link, but to a screen reader its name is only the title.
+             Other links and buttons in the card keep working by themselves.
+  Disabled   Take the href away. It is a plain card again.
 */
 @layer av.components {
   .av-card {

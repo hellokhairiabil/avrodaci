@@ -1,11 +1,11 @@
 /*
-  <span class="av-badge">Draf</span>
+  <span class="av-badge">Draft</span>
 
-  Varian   av-badge--highlight, av-badge--danger, av-badge--inverse
-  Ikon     <svg> sebelum teksnya, boleh nggak ada.
-  Angka    Satu angka jadi kotak, dan semua angka sama lebar.
+  Variant  av-badge--highlight, av-badge--danger, av-badge--inverse
+  Icon     An <svg> before the text, if you want one.
+  Number   One digit makes a square, and all digits have the same width.
 
-  Bukan buat ditekan. Statusnya dibaca dari teksnya, warnanya cuma membantu.
+  Not something to press. The text says the status, the colour only helps.
 */
 @layer av.components {
   .av-badge {

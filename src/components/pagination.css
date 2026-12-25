@@ -1,23 +1,21 @@
 /*
-  <nav class="av-pagination" aria-label="Halaman">
-    <a href="?halaman=4" aria-label="Sebelumnya"><svg …></svg></a>
-    <a href="?halaman=1">1</a>
+  <nav class="av-pagination" aria-label="Pages">
+    <a href="?page=4" aria-label="Previous"><svg …></svg></a>
+    <a href="?page=1">1</a>
     <span aria-hidden="true">…</span>
-    <a href="?halaman=4">4</a>
-    <a href="?halaman=5" aria-current="page">5</a>
-    <a href="?halaman=6">6</a>
+    <a href="?page=4">4</a>
+    <a href="?page=5" aria-current="page">5</a>
+    <a href="?page=6">6</a>
     <span aria-hidden="true">…</span>
-    <a href="?halaman=12">12</a>
-    <span class="av-pagination__count">5 dari 12</span>
-    <a href="?halaman=6" aria-label="Berikutnya"><svg …></svg></a>
+    <a href="?page=12">12</a>
+    <span class="av-pagination__count">5 of 12</span>
+    <a href="?page=6" aria-label="Next"><svg …></svg></a>
   </nav>
 
-  Urutan    Sebelumnya paling depan, Berikutnya paling belakang. Isi tujuh tempat di antaranya, jadi nggak ada yang
-            bergeser waktu halamannya ganti.
-  Mati      Di halaman pertama, hapus href dari Sebelumnya, lalu pasang role="link" aria-disabled="true". Di halaman
-            terakhir, Berikutnya.
-  Sempit    Kurang dari 24.5rem, yang tersisa Sebelumnya, av-pagination__count, dan Berikutnya. Yang diukur lebar
-            tempatnya, bukan lebar layar.
+  Order     Previous first, Next last. Fill the seven places between them, so nothing moves when the page changes.
+  Disabled  On the first page, take the href off Previous, and add role="link" aria-disabled="true". On the last page, off Next.
+  Narrow    Below 24.5rem only Previous, av-pagination__count and Next are left. What counts is the width of its container,
+            not of the screen.
 */
 @layer av.components {
   .av-pagination {

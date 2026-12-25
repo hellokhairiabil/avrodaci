@@ -8,18 +8,18 @@ export const order = 1;
 export const section: Section = {
   id: 'button',
   title: 'Button',
-  note: 'Cahayanya datang dari atas: gradasi tipis, garis terang di dalam, tepi yang lebih gelap, lalu bayangan.',
+  note: 'Cahayanya dari atas: gradient tipis, highlight di dalam, border yang lebih gelap, lalu shadow.',
   words: 'tombol av-button cloudflare outline ghost loading disabled',
   body: `<div class="stage layers av-enter"><div class="view"><span class="av-button" aria-hidden="true">Simpan</span></div>
-      <div class="tools">${toggle('sheen', 'Gradasi', true)}${toggle('line', 'Garis terang', true)}${toggle('edge', 'Tepi', true)}${toggle('drop', 'Bayangan', true)}</div></div>
+      <div class="tools">${toggle('sheen', 'Gradient', true)}${toggle('line', 'Highlight', true)}${toggle('edge', 'Border', true)}${toggle('drop', 'Shadow', true)}</div></div>
     <div class="stage playground av-enter"><div class="view"></div>
-      <div class="tools">${choice('variant', 'Varian', { '': 'Utama', '--outline': 'Outline', '--ghost': 'Ghost' })}${choice('size', 'Ukuran', { '--sm': 'Kecil', '': 'Biasa', '--lg': 'Besar' }, '')}
-        ${toggle('icon', 'Ikon')}${toggle('busy', 'Memuat')}${toggle('off', 'Mati')}</div></div>
-    ${code('', 'kode Button', 'button.css')}
+      <div class="tools">${choice('variant', 'Variant', { '': 'Primary', '--outline': 'Outline', '--ghost': 'Ghost' })}${choice('size', 'Size', { '--sm': 'Small', '': 'Medium', '--lg': 'Large' }, '')}
+        ${toggle('icon', 'Icon')}${toggle('busy', 'Loading')}${toggle('off', 'Disabled')}</div></div>
+    ${code('', 'Button', 'button.css')}
         ${guide(
-          'Orangnya melakukan sesuatu: menyimpan, mengirim, menghapus. Satu layar cukup punya satu tombol Utama, sisanya Outline atau Ghost.',
-          'Cuma pindah halaman. Itu tugas link. Kalau tampilannya harus seperti tombol, pasang kelas ini di link-nya.',
-          'Kalau semua tombol menonjol, nggak ada yang menonjol. Orang jadi harus membaca semuanya dulu sebelum menekan satu.',
+          'Ada aksi: simpan, kirim, hapus. Satu layar cukup satu Primary, sisanya Outline atau Ghost.',
+          'Cuma pindah halaman. Itu tugasnya link. Kalau harus kelihatan kayak button, pasang class ini di link-nya.',
+          'Kalau semua button menonjol, nggak ada yang menonjol. Orang jadi harus baca semuanya dulu sebelum milih.',
         )}`,
   start(root) {
     const layers = find('.layers', root);

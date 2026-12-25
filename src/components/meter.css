@@ -1,13 +1,13 @@
 /*
-  <div class="av-meter" role="meter" aria-label="Penyimpanan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" style="--av-meter: 64%"></div>
+  <div class="av-meter" role="meter" aria-label="Storage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" style="--av-meter: 64%"></div>
 
-  Isi            --av-meter, dalam persen. Samakan dengan aria-valuenow. Di bawah 0% atau di atas 100% nggak keluar dari jalurnya.
-  Hampir penuh   av-meter--danger. Isinya merah dan bergaris, jadi bedanya bukan cuma warna.
-  Dengan teks    <div class="av-meter-group">
-                   <span class="av-meter__label" id="ruang">Penyimpanan</span>
-                   <span class="av-meter__value">6,4 dari 10 GB</span>
-                   <div class="av-meter" role="meter" aria-labelledby="ruang" …></div>
-                 </div>
+  Value        --av-meter, in percent. Keep it the same as aria-valuenow. Below 0% or above 100% it stays inside the track.
+  Almost full  av-meter--danger. Red and striped, so the difference is more than a colour.
+  With text    <div class="av-meter-group">
+                 <span class="av-meter__label" id="space">Storage</span>
+                 <span class="av-meter__value">6.4 of 10 GB</span>
+                 <div class="av-meter" role="meter" aria-labelledby="space" …></div>
+               </div>
 */
 @layer av.components {
   .av-meter {

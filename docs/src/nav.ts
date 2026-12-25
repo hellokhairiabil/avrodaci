@@ -3,18 +3,18 @@ import { chapters } from './chapters';
 import { choice, each, find, icon, mark } from './page';
 import { changeTheme, onTheme, themeId, themeIds, themes, type ThemeId } from './theme';
 
-const brand = `<a class="brand" href="#atas">${mark()}<span>AVRODACI</span></a>`;
+const brand = `<a class="brand" href="#top">${mark()}<span>AVRODACI</span></a>`;
 
 export const nav = `
-  <a class="av-button skip" href="#isi">Langsung ke isinya</a>
+  <a class="av-button skip" href="#content">Skip to content</a>
   <header class="bar">${brand}<button type="button" class="av-button av-button--ghost" data-open aria-expanded="false" aria-controls="side">${icon('menu')}Menu</button></header>
-  <button type="button" class="av-button av-button--outline unfold" data-fold aria-label="Buka menu samping">${icon('panel')}</button>
+  <button type="button" class="av-button av-button--outline unfold" data-fold aria-label="Expand sidebar">${icon('panel')}</button>
   <aside class="side" id="side">
     <div class="side-top">${brand}
-      <button type="button" class="av-button av-button--ghost only-wide" data-fold aria-label="Tutup menu samping">${icon('panel')}</button>
-      <button type="button" class="av-button av-button--ghost only-narrow" data-close aria-label="Tutup menu">${icon('cross')}</button></div>
-    <label class="search">${icon('search')}<input type="search" placeholder="Cari bagian" aria-label="Cari bagian" autocomplete="off" /><kbd class="only-wide">Ctrl K</kbd></label>
-    <nav aria-label="Isi panduan"><ul>${each(
+      <button type="button" class="av-button av-button--ghost only-wide" data-fold aria-label="Collapse sidebar">${icon('panel')}</button>
+      <button type="button" class="av-button av-button--ghost only-narrow" data-close aria-label="Close menu">${icon('cross')}</button></div>
+    <label class="search">${icon('search')}<input type="search" placeholder="Find a section" aria-label="Find a section" autocomplete="off" /><kbd class="only-wide">Ctrl K</kbd></label>
+    <nav aria-label="Contents"><ul>${each(
       chapters,
       (chapter, c) => `<li class="chapter" data-look="${chapter.look}"><a href="#${chapter.id}"><i class="spot">${mark()}</i>${chapter.title}</a>
         <div class="fold"><ol>${each(
@@ -22,7 +22,7 @@ export const nav = `
           (section, s) => `<li><a href="#${section.id}" data-words="${`${section.title} ${section.words ?? ''}`.toLowerCase()}"><span>${c + 1}.${s + 1}</span>${section.title}</a></li>`,
         )}</ol></div></li>`,
     )}</ul><p class="nothing" hidden>Nggak ada yang cocok.</p></nav>
-    <footer><span>${version}</span>${choice('theme', 'Tema', Object.fromEntries(themeIds.map(id => [id, themes[id].label])), themeId())}</footer>
+    <footer><span>${version}</span>${choice('theme', 'Theme', Object.fromEntries(themeIds.map(id => [id, themes[id].label])), themeId())}</footer>
   </aside>`;
 
 const root = document.documentElement;
@@ -51,7 +51,7 @@ export function startNav() {
   narrow.addEventListener('change', () => open(false));
 
   // Folding changes the width of everything. What people were looking at should not jump away.
-  let here: Element = find('#atas');
+  let here: Element = find('#top');
   const fold = () => {
     const before = here.getBoundingClientRect().top;
     // The browser would correct the scroll position too, on top of this.

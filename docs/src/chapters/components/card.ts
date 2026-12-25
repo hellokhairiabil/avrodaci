@@ -18,15 +18,15 @@ const CUP = `
 export const section: Section = {
   id: 'card',
   title: 'Card',
-  note: 'Satu kotak buat satu hal. Kalau judulnya link, seluruh kartunya bisa ditekan.',
+  note: 'Satu card buat satu hal. Kalau judulnya link, seluruh card-nya bisa ditekan.',
   words: 'av-card kartu kotak link gambar hover naik',
   body: `<div class="stage playground av-enter"><div class="view"></div>
-      <div class="tools">${toggle('media', 'Gambar', true)}${toggle('link', 'Bisa ditekan', true)}${toggle('button', 'Tombol di dalam')}<output></output></div></div>
-    ${code('', 'kode Card', 'card.css')}
+      <div class="tools">${toggle('media', 'Image', true)}${toggle('link', 'Clickable', true)}${toggle('button', 'Button inside')}<output></output></div></div>
+    ${code('', 'Card', 'card.css')}
     ${guide(
-      'Ada beberapa hal sejenis yang mau dijajarkan, misalnya menu teh atau hasil karya. Satu kartu cukup punya satu judul dan satu tujuan.',
-      'Isinya cuma satu paragraf. Judul dan jarak sudah cukup buat memisahkannya, nggak perlu kotak.',
-      'Kartu yang bisa ditekan naik waktu kursornya lewat, kartu biasa diam. Jadi bedanya kelihatan sebelum ditekan. Pembaca layar cukup menyebut judulnya, bukan seluruh isi kartu.',
+      'Ada beberapa hal sejenis yang mau dijajarkan, misalnya menu teh atau list project. Satu card cukup satu judul dan satu tujuan.',
+      'Isinya cuma satu paragraf. Heading dan spacing sudah cukup buat memisahkannya.',
+      'Card yang clickable naik waktu di-hover, card biasa diam. Jadi bedanya kelihatan sebelum ditekan. Screen reader cukup menyebut judulnya, bukan seluruh isi card.',
     )}`,
   start(root) {
     const [playground, snippet] = [find('.playground', root), find('.code code', root)];
@@ -39,14 +39,14 @@ export const section: Section = {
   <p>Seduh tiga menit, jangan lebih. Enak hangat, enak juga pakai es.</p>${button}
 </article>`;
       view.innerHTML = card;
-      snippet.textContent = `${button && '<!-- Tombolnya butuh button.css juga. -->\n'}${card}`;
-      answer.textContent = has('link') ? 'Coba tekan kartunya.' : has('button') ? 'Cuma tombolnya yang bisa ditekan.' : 'Kartu biasa, diam saja.';
+      snippet.textContent = `${button && '<!-- Button-nya butuh button.css juga. -->\n'}${card}`;
+      answer.textContent = has('link') ? 'Coba tekan card-nya.' : has('button') ? 'Cuma button-nya yang bisa ditekan.' : 'Card biasa, nggak bisa ditekan.';
     });
     view.addEventListener('click', event => {
       const target = (event.target as Element).closest('a, button');
       if (!target) return;
       event.preventDefault();
-      answer.textContent = target.matches('a') ? 'Yang ditekan kartunya.' : 'Yang ditekan tombolnya, kartunya nggak ikut.';
+      answer.textContent = target.matches('a') ? 'Yang ditekan card-nya.' : 'Yang ditekan button-nya, card-nya nggak ikut.';
     });
   },
 };

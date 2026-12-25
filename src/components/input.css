@@ -5,19 +5,19 @@
     <p class="av-field__note" id="email-note">Dipakai buat masuk.</p>
   </div>
 
-  Banyak baris  <textarea class="av-input">
-  Salah         aria-invalid="true" di input-nya. Ganti juga catatannya, jadi cara membetulkannya.
-  Baca saja     readonly. Isinya bisa disalin, dan tetap ikut terkirim.
-  Mati          disabled. Isinya nggak ikut terkirim.
+  Textarea   <textarea class="av-input">
+  Invalid    aria-invalid="true" on the input. Change the note as well, so it says how to fix it.
+  Read-only  readonly. The text can be copied, and is still sent along.
+  Disabled   disabled. The text is not sent along.
 
   <label class="av-search">
     <svg …></svg>
-    <input class="av-input" type="search" aria-label="Cari" />
+    <input class="av-input" type="search" aria-label="Search" />
     <kbd>/</kbd>
   </label>
 
-  Petunjuk      kbd boleh nggak ada. Itu cuma tulisan: supaya tombolnya jalan, pindahkan fokusnya lewat JavaScript.
-                Di layar sentuh nggak muncul, karena nggak ada keyboard.
+  Shortcut   The kbd is optional. It is only a hint: to make the key work, move the focus with JavaScript.
+             It does not show on touch screens, because there is no keyboard.
 */
 @layer av.components {
   .av-field {

@@ -28,10 +28,10 @@ const pickTheme = (page, id) => page.locator(`.side [name=theme][value=${id}]`).
 const clipboard = page => page.evaluate(() => navigator.clipboard.readText());
 const overflow = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-/** Down the whole page, a bit at a time, until everything has had its turn. */
+/** Down the whole page, until everything has had its turn. In steps small enough for every part to pass the line where it starts. */
 const scrollThrough = async page => {
   await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.8) {
+    for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.6) {
       scrollTo({ top: y, behavior: 'instant' });
       await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
     }
@@ -78,7 +78,7 @@ test.describe('on a phone', () => {
     await expect(menu).toBeHidden();
     await opener.click();
     await expect(menu).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Tutup menu' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Close menu' })).toBeFocused();
     expect(await page.locator('main').evaluate(el => el.inert)).toBe(true);
 
     await page.keyboard.press('Escape');
@@ -86,9 +86,9 @@ test.describe('on a phone', () => {
     await expect(opener).toBeFocused();
 
     await opener.click();
-    await menu.getByRole('link', { name: 'Tipografi' }).click();
+    await menu.getByRole('link', { name: 'Typography' }).click();
     await expect(menu).toBeHidden();
-    await expect(page.getByRole('heading', { name: 'Tipografi', level: 2 })).toBeInViewport();
+    await expect(page.getByRole('heading', { name: 'Typography', level: 2 })).toBeInViewport();
     expect(await page.locator('main').evaluate(el => el.inert)).toBe(false);
   });
 
@@ -107,6 +107,24 @@ test.describe('on a phone', () => {
   });
 });
 
+test('the title of a chapter fits on one line, however wide the screen is', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const broken = [];
+  for (const id of Object.keys(themes)) {
+    await pickTheme(page, id);
+    for (const width of [320, 390, 768, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.evaluate(() => document.fonts.ready);
+      const titles = await page.locator('.cover:not(#end) :is(h1, h2)').evaluateAll(all =>
+        all.filter(el => el.clientHeight > parseFloat(getComputedStyle(el).lineHeight) * 1.5).map(el => el.textContent),
+      );
+      broken.push(...titles.map(title => `${title}, ${id}, ${width}px`));
+    }
+  }
+  expect(broken).toEqual([]);
+});
+
 test('every link inside the page leads somewhere, and no name is used twice', async ({ page }) => {
   await open(page);
   const { missing, twice, inline } = await page.evaluate(() => {
@@ -121,9 +139,9 @@ test('every link inside the page leads somewhere, and no name is used twice', as
 });
 
 test('a link to one part opens there, with that part marked in the menu', async ({ page }) => {
-  await open(page, 'cek-pasangan');
-  await expect(page.getByRole('heading', { name: 'Cek pasangan' })).toBeInViewport();
-  await expect(page.locator('.side [aria-current]')).toHaveText(/Cek pasangan/);
+  await open(page, 'contrast-checker');
+  await expect(page.getByRole('heading', { name: 'Contrast checker' })).toBeInViewport();
+  await expect(page.locator('.side [aria-current]')).toHaveText(/Contrast checker/);
   await expect(page.locator('.side .open')).toHaveCount(1);
 });
 
@@ -138,37 +156,37 @@ test('nothing waits or moves for people who turned animation off', async ({ page
 });
 
 test('the checker says the same as the tests', async ({ page }) => {
-  await open(page, 'cek-pasangan');
-  const part = page.locator('#cek-pasangan');
+  await open(page, 'contrast-checker');
+  const part = page.locator('#contrast-checker');
   const check = async (bg, text) => {
-    await part.getByRole('radiogroup', { name: 'Latar' }).getByLabel(bg, { exact: true }).check();
-    await part.getByRole('radiogroup', { name: 'Teks' }).getByLabel(text, { exact: true }).check();
+    await part.getByRole('radiogroup', { name: 'Background' }).getByLabel(bg, { exact: true }).check();
+    await part.getByRole('radiogroup', { name: 'Text' }).getByLabel(text, { exact: true }).check();
     return { number: await part.locator('strong').textContent(), verdicts: await part.locator('.score b').allTextContents() };
   };
-  expect(await check('white', 'jade')).toEqual({ number: '2,25', verdicts: ['Susah dibaca', 'Susah dibaca'] });
-  expect(await check('white', 'stone')).toEqual({ number: '4,09', verdicts: ['Susah dibaca', 'Kebaca'] });
+  expect(await check('white', 'jade')).toEqual({ number: '2,25', verdicts: ['Fail', 'Fail'] });
+  expect(await check('white', 'stone')).toEqual({ number: '4,09', verdicts: ['Fail', 'Pass'] });
   const { number, verdicts } = await check('jade', 'ink');
-  expect(verdicts).toEqual(['Kebaca', 'Kebaca']);
+  expect(verdicts).toEqual(['Pass', 'Pass']);
   expect(Math.abs(Number(number.replace(',', '.')) - contrast('#4fc098', '#14201a'))).toBeLessThan(0.01);
 
-  await part.getByRole('button', { name: 'Tukar warnanya' }).click();
+  await part.getByRole('button', { name: 'Swap colors' }).click();
   await expect(part.locator('.layer')).toHaveCount(1);
   expect(await part.locator('.layer').evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(['rgb(20, 32, 26)', 'rgb(79, 192, 152)']);
 });
 
 test('changing the theme also changes what CSS alone cannot', async ({ page }) => {
-  await open(page, 'tema');
+  await open(page, 'themes');
   await expect(page.locator('.own b').first()).toHaveText('white');
   await page.locator('[data-theme-pick=tactile]').click();
   await expect(page.locator('html')).toHaveAttribute('data-av-theme', 'tactile');
   await expect(page.locator('.own b').first()).toHaveText('yellow');
   await expect(page.locator('[data-font=font-ui] h4')).toHaveText('Plus Jakarta Sans');
   await expect(page.locator('.side [name=theme][value=tactile]')).toBeChecked();
-  await expect(page.locator('[data-theme-pick=tactile]')).toHaveText('Sedang dipakai');
+  await expect(page.locator('[data-theme-pick=tactile]')).toHaveText('Lagi dipakai');
 });
 
 test('a new colour takes its time, and leaves one layer behind', async ({ page }) => {
-  await open(page, 'logo-di-atas-warna');
+  await open(page, 'on-color');
   const time = selector => page.evaluate(s => Math.max(0, ...[...document.querySelectorAll(s)].flatMap(el => el.getAnimations()).map(a => a.effect.getComputedTiming().duration)), selector);
 
   await page.locator('[name=logo-on][value=lime]').check();
@@ -186,13 +204,13 @@ test('a new colour takes its time, and leaves one layer behind', async ({ page }
 test('the copy buttons copy the real files, and whatever the code shows right now', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'the clipboard cannot be read');
   await open(page);
-  await page.getByRole('button', { name: 'Salin tokens.css' }).first().click();
+  await page.getByRole('button', { name: 'Copy tokens.css' }).first().click();
   expect(await clipboard(page)).toBe(readFileSync('dist/tokens.css', 'utf8'));
-  await expect(page.getByRole('status').last()).toHaveText('tokens.css disalin.');
+  await expect(page.getByRole('status').last()).toHaveText('tokens.css copied.');
 
-  await page.getByRole('button', { name: 'Salin app-icon.svg' }).click();
+  await page.getByRole('button', { name: 'Copy app-icon.svg' }).click();
   expect(await clipboard(page)).toBe(readFileSync('logo/app-icon.svg', 'utf8'));
-  await page.getByRole('button', { name: 'Salin jade, #4fc098' }).click();
+  await page.getByRole('button', { name: 'Copy jade, #4fc098' }).click();
   expect(await clipboard(page)).toBe('#4fc098');
 });
 
@@ -201,12 +219,12 @@ test('the copied button works on an empty page', async ({ page, context, browser
   await open(page, 'button');
   const part = page.locator('#button');
   await part.getByLabel('Outline').check();
-  await part.getByLabel('Besar').check();
+  await part.getByLabel('Large').check();
   const take = async name => {
     await page.getByRole('button', { name }).first().click();
     return clipboard(page);
   };
-  const [html, tokens, css] = [await take('kode Button'), await take('Salin tokens.css'), await take('Salin button.css')];
+  const [html, tokens, css] = [await take('Copy HTML, Button'), await take('Copy tokens.css'), await take('Copy button.css')];
   expect(html).toBe('<button class="av-button av-button--outline av-button--lg">Simpan</button>');
 
   const empty = await context.newPage();
@@ -241,7 +259,7 @@ test('what every component gives away looks the same on an empty page', async ({
     // A button inside another component needs its own CSS. Whoever copies that has it already.
     const copied = await looks(empty.locator(css === 'button.css' ? '.av-button' : 'body [class^=av-]:not(.av-button)'));
     expect(copied.length).toBeGreaterThan(0);
-    const inDocs = await looks(page.locator('article[aria-label=Komponen] .view [class^=av-]'));
+    const inDocs = await looks(page.locator('article[aria-label=Components] .view [class^=av-]'));
     expect(copied.filter(look => !inDocs.includes(look))).toEqual([]);
   }
 });
@@ -252,7 +270,7 @@ test('each layer of the big button can be taken off', async ({ page }) => {
   const layers = page.locator('.layers');
   const look = () => layers.locator('.av-button').evaluate(el => (({ backgroundImage, borderTopColor, boxShadow }) => ({ backgroundImage, borderTopColor, boxShadow }))(getComputedStyle(el)));
   const whole = await look();
-  for (const [name, property] of [['Gradasi', 'backgroundImage'], ['Garis terang', 'boxShadow'], ['Tepi', 'borderTopColor'], ['Bayangan', 'boxShadow']]) {
+  for (const [name, property] of [['Gradient', 'backgroundImage'], ['Highlight', 'boxShadow'], ['Border', 'borderTopColor'], ['Shadow', 'boxShadow']]) {
     await layers.getByLabel(name).uncheck();
     const without = await look();
     expect(Object.keys(whole).filter(key => whole[key] !== without[key])).toEqual([property]);
@@ -265,19 +283,19 @@ test('each layer of the big button can be taken off', async ({ page }) => {
 test('a link that looks like a button keeps the colours of the button', async ({ page }) => {
   await open(page);
   const colour = selector => page.locator(selector).first().evaluate(el => getComputedStyle(el).color);
-  expect(await colour('#penutup a.av-button')).toBe(await colour('.playground button.av-button'));
+  expect(await colour('#end a.av-button')).toBe(await colour('.playground button.av-button'));
 });
 
 test('search finds a part by what people call it', async ({ page }) => {
   await open(page);
   await page.keyboard.press('Control+k');
-  const search = page.getByRole('searchbox', { name: 'Cari bagian' });
+  const search = page.getByRole('searchbox', { name: 'Find a section' });
   await expect(search).toBeFocused();
   const results = page.locator('.side ol a:visible');
-  await search.fill('Radius');
-  await expect(results).toHaveText([/Sudut/]);
+  await search.fill('Sudut');
+  await expect(results).toHaveText([/Radius/]);
   await search.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Sudut' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Radius' })).toBeInViewport();
 
   await search.fill('kulkas');
   await expect(results).toHaveCount(0);
@@ -288,23 +306,23 @@ test('search finds a part by what people call it', async ({ page }) => {
 
 test('folding the menu keeps the reader in the same place', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await open(page, 'jarak');
-  const heading = page.getByRole('heading', { name: 'Jarak' });
-  await expect(page.locator('.side [aria-current]')).toHaveText(/Jarak/);
+  await open(page, 'spacing');
+  const heading = page.getByRole('heading', { name: 'Spacing', level: 3 });
+  await expect(page.locator('.side [aria-current]')).toHaveText(/Spacing/);
   // It is still rising into place at first.
   await expect.poll(() => heading.evaluate(el => el.getAnimations().length)).toBe(0);
   const before = (await heading.boundingBox()).y;
-  await page.getByRole('button', { name: 'Tutup menu samping' }).click();
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
   await expect(page.locator('#side')).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Buka menu samping' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeFocused();
   expect(Math.abs((await heading.boundingBox()).y - before)).toBeLessThan(4);
 
-  await page.getByRole('button', { name: 'Buka menu samping' }).click();
+  await page.getByRole('button', { name: 'Expand sidebar' }).click();
   await expect(page.locator('#side')).toBeVisible();
 });
 
 test('the letters follow the pointer, and go back to the one that was picked', async ({ page }) => {
-  await open(page, 'huruf');
+  await open(page, 'glyphs');
   const [big, grid] = [page.locator('.glyphs .view span'), page.locator('.letters')];
   await grid.getByLabel('Q', { exact: true }).check();
   await expect(big).toHaveText('Q');
@@ -320,16 +338,16 @@ test('every rule in the guidelines has a reason, and shows both sides', async ({
   expect(await rules.count()).toBeGreaterThan(8);
   for (const rule of await rules.all()) {
     expect((await rule.locator('p').textContent()).length).toBeGreaterThan(30);
-    await expect(rule.locator('.examples > div > b')).toHaveText(['Begini', 'Jangan']);
+    await expect(rule.locator('.examples > div > b')).toHaveText(['Do', "Don't"]);
   }
 });
 
 test('every component says when to use it, when not to, and why', async ({ page }) => {
   await open(page);
-  const parts = page.locator('article[aria-label=Komponen] > .part');
+  const parts = page.locator('article[aria-label=Components] > .part');
   expect(await parts.count()).toBeGreaterThan(0);
   for (const part of await parts.all()) {
-    await expect(part.locator('.guide dt')).toHaveText(['Pakai kalau', 'Jangan kalau', 'Kenapa']);
+    await expect(part.locator('.guide dt')).toHaveText(['When to use', 'When not to use', 'Why']);
     for (const text of await part.locator('.guide dd').allTextContents()) expect(text.length).toBeGreaterThan(20);
   }
 });

@@ -4,9 +4,9 @@
     <span class="av-tooltip" role="tooltip" id="tip-1">Bisa dibuka lagi kapan saja.</span>
   </span>
 
-  Letak    di atas tombolnya. Pakai av-tooltip--bottom kalau maunya di bawah. Kalau nggak muat, dia pindah sisi sendiri.
-  Muncul   waktu kursornya diam sebentar di tombol, waktu tombolnya kena fokus dari keyboard, dan waktu diketuk.
-  Ditutup  data-av-closed di av-tip, buat Escape. Itu butuh JavaScript, dan skripnya ada di docs.
+  Position  Above the button, or below it with av-tooltip--bottom. When there is no room, it changes sides by itself.
+  Opens     When the pointer rests on the button for a moment, when the keyboard gets to it, and after a tap.
+  Escape    data-av-closed on av-tip closes it. That takes a little JavaScript, and the docs have it ready to copy.
 */
 @layer av.components {
   /* How far it still has to move. Registered, or it would jump. And inherited, so it can run on av-tip:

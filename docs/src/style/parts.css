@@ -133,7 +133,7 @@
   padding-block: var(--av-space-4);
   border-top: 1px solid var(--av-border);
   color: var(--av-text);
-  font: var(--av-font-weight-strong) min(clamp(2.5rem, 7vw, 5.5rem), 12vw) / 1 var(--av-font-ui);
+  font: var(--av-font-weight-strong) min(clamp(2.5rem, 7vw, 5.5rem), 10.8vw) / 1 var(--av-font-ui);
   letter-spacing: -0.045em;
   text-decoration: none;
   transition: translate var(--av-dur-base) var(--av-ease-out);
@@ -340,6 +340,7 @@
   display: grid;
   grid-template-columns: 3rem 1fr 1.5rem;
   gap: 0 var(--av-space-4);
+  align-content: start;
   align-items: start;
   width: 100%;
   height: 100%;
@@ -348,6 +349,7 @@
   border-top: 1px solid var(--av-border);
   background: none;
   text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 

@@ -18,13 +18,13 @@ export const files: Record<string, string> = {
   ...byName(logos),
 };
 
-export const copyButton = (what: string, label = 'Salin', look = 'av-button--outline av-button--sm') =>
-  `<button type="button" class="av-button ${look} copy" data-copy="${what}" aria-label="Salin ${what}">${icon('copy')}${icon('check')}<span>${label}</span></button>`;
+export const copyButton = (what: string, label = 'Copy', look = 'av-button--outline av-button--sm') =>
+  `<button type="button" class="av-button ${look} copy" data-copy="${what}" aria-label="Copy ${what}">${icon('copy')}${icon('check')}<span>${label}</span></button>`;
 
 /** A piece of code with a button, which always copies what the block shows right now. HTML of a component needs its CSS as well. */
-export const code = (text: string, name = 'kode', css = '') => `
+export const code = (text: string, name = 'code', css = '') => `
   <figure class="code av-enter"><pre tabindex="0"><code>${text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code></pre>
-  <div><button type="button" class="av-button av-button--outline av-button--sm copy" data-copy aria-label="Salin ${css ? 'HTML, ' : ''}${name}">${icon('copy')}${icon('check')}<span>${css ? 'HTML' : 'Salin'}</span></button>${css ? copyButton(css, 'CSS') : ''}</div></figure>`;
+  <div><button type="button" class="av-button av-button--outline av-button--sm copy" data-copy aria-label="Copy ${css ? 'HTML, ' : ''}${name}">${icon('copy')}${icon('check')}<span>${css ? 'HTML' : 'Copy'}</span></button>${css ? copyButton(css, 'CSS') : ''}</div></figure>`;
 
 async function write(text: string) {
   try {
@@ -50,11 +50,11 @@ export function startCopying() {
     const text = what ? (files[what] ?? what) : find('code', button.closest('.code')!).textContent!;
     try {
       await write(text);
-      status.textContent = `${what || 'Kode'} disalin.`;
+      status.textContent = `${what || 'Code'} copied.`;
       button.classList.add('copied');
       setTimeout(() => button.classList.remove('copied'), 1600);
     } catch {
-      status.textContent = 'Nggak bisa disalin dari sini. Blok teksnya, lalu salin sendiri.';
+      status.textContent = 'Nggak bisa di-copy dari sini. Select teksnya, lalu copy manual.';
     }
   });
 }

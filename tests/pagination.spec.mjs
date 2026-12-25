@@ -273,7 +273,7 @@ test.describe('in the docs', () => {
 
   test('one page only, and more pages than fit', async ({ page }) => {
     await open(page);
-    const amount = part(page).getByRole('slider', { name: 'Jumlah halaman' });
+    const amount = part(page).getByRole('slider', { name: 'Total pages' });
     await amount.press('Home');
     await expect(part(page).locator('[role=status]')).toHaveText('Resep 1 sampai 10 dari 10');
     await expect(part(page).getByRole('link', { disabled: true })).toHaveCount(2);

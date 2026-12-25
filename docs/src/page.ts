@@ -32,7 +32,7 @@ export const icon = (name: keyof typeof ICONS) =>
 
 /** Every component says when to reach for it, when not to, and why. */
 export const guide = (use: string, avoid: string, why: string) =>
-  `<dl class="guide">${each(Object.entries({ 'Pakai kalau': use, 'Jangan kalau': avoid, Kenapa: why }), ([title, text]) => `<div class="av-enter"><dt>${title}</dt><dd>${text}</dd></div>`)}</dl>`;
+  `<dl class="guide">${each(Object.entries({ 'When to use': use, 'When not to use': avoid, Why: why }), ([title, text]) => `<div class="av-enter"><dt>${title}</dt><dd>${text}</dd></div>`)}</dl>`;
 
 type Choices = Record<string, string>;
 

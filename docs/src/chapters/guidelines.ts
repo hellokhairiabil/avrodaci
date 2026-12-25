@@ -17,20 +17,20 @@ const field = (label: string, value: string, note = '', wrong = false) =>
 
 const PRINCIPLES: Rule[] = [
   {
-    rule: 'Panggil tugasnya, bukan warnanya',
-    why: 'Temanya bisa diganti cukup dari satu file. Kalau di kodenya tertulis "jade", warnanya nyangkut di situ selamanya.',
+    rule: 'Pakai nama role, bukan nama warna',
+    why: 'Ganti tema jadi cukup dari satu file. Kalau di code-nya tertulis hex, warnanya nyangkut di situ selamanya.',
     yes: '<code>var(--av-action-bg)</code>',
     no: '<code>#4fc098</code>',
   },
   {
     rule: 'Cahayanya selalu dari atas',
-    why: 'Semua benda jadi kelihatan ada di ruangan yang sama. Satu bayangan yang arahnya beda langsung terasa aneh.',
+    why: 'Semua elemen jadi kelihatan ada di ruangan yang sama. Satu shadow yang arahnya beda langsung terasa aneh.',
     yes: '<i class="box"></i>',
     no: '<i class="box upside"></i>',
   },
   {
-    rule: 'Pilih dari yang ada, jangan bikin ukuran baru',
-    why: 'Delapan jarak sudah cukup. Kalau tiap layar punya angkanya sendiri, nggak ada dua layar yang kelihatan sekeluarga.',
+    rule: 'Pakai spacing yang sudah ada',
+    why: 'Delapan step sudah cukup. Kalau tiap layar punya angkanya sendiri, nggak ada dua layar yang kelihatan konsisten.',
     yes: '<code>var(--av-space-4)</code>',
     no: '<code>margin: 17px</code>',
   },
@@ -38,26 +38,26 @@ const PRINCIPLES: Rule[] = [
 
 const EVERYONE: Rule[] = [
   {
-    rule: 'Warna nggak pernah kerja sendirian',
-    why: 'Sebagian orang susah membedakan merah dan hijau. Selalu ada tanda kedua: garis, teks, atau ikon.',
+    rule: 'Jangan andalkan warna aja',
+    why: 'Sebagian orang susah membedakan merah dan hijau. Selalu kasih tanda kedua: border, teks, atau icon.',
     yes: meter('av-meter--danger'),
     no: `<span class="plain">${meter()}</span>`,
   },
   {
-    rule: 'Teks minimal 4,5, tepi yang penting minimal 3',
-    why: 'Itu angka kontras. Di bawah itu, teksnya hilang begitu layar HP-nya kena matahari.',
+    rule: 'Kontras teks minimal 4,5, border penting minimal 3',
+    why: 'Di bawah itu, teksnya hilang begitu layar HP-nya kena matahari.',
     yes: '<span style="color: var(--av-text-muted)">Dikirim besok</span>',
     no: '<span style="color: var(--av-border-control); opacity: 0.55">Dikirim besok</span>',
   },
   {
-    rule: 'Yang ditekan jari minimal 44px',
-    why: 'Jari jauh lebih besar dari kursor. Tombolnya boleh kelihatan lebih kecil, asal area tekannya tetap segitu.',
+    rule: 'Tap target minimal 44px',
+    why: 'Ujung jari jauh lebih besar dari kursor. Button-nya boleh kelihatan lebih kecil, asal tap area-nya tetap segitu.',
     yes: `<span class="zone">${button('Simpan', 'av-button--sm')}</span>`,
     no: `<span class="zone tight">${button('Simpan', 'av-button--sm')}</span>`,
   },
   {
-    rule: 'Yang sedang dipilih keyboard harus kelihatan',
-    why: 'Buat orang yang nggak pakai mouse, cincin itu satu-satunya petunjuk mereka lagi ada di mana.',
+    rule: 'Focus ring harus selalu kelihatan',
+    why: 'Buat orang yang pakai keyboard, cuma itu petunjuk mereka lagi ada di mana.',
     yes: button('Simpan', 'av-button--outline ringed'),
     no: button('Simpan', 'av-button--outline'),
   },
@@ -65,26 +65,26 @@ const EVERYONE: Rule[] = [
 
 const WORDS: Rule[] = [
   {
-    rule: 'Tombol menyebut apa yang terjadi',
-    why: 'Banyak orang cuma membaca tombolnya, bukan teks di atasnya.',
+    rule: 'Button menyebut hasilnya',
+    why: 'Banyak orang cuma baca button-nya, bukan teks di atasnya.',
     yes: button('Hapus foto'),
     no: button('OK'),
   },
   {
-    rule: 'Pesan salah bilang cara membetulkannya',
-    why: 'Bahwa ada yang salah, orang sudah lihat sendiri. Yang mereka butuhkan langkah berikutnya.',
+    rule: 'Error message bilang cara membetulkannya',
+    why: 'Kalau ada yang salah, orang sudah lihat sendiri. Yang mereka butuhkan langkah berikutnya.',
     yes: field('Nomor HP', '0812 3456', 'Kurang 3 angka lagi.', true),
     no: field('Nomor HP', '0812 3456', 'Input tidak valid.', true),
   },
   {
-    rule: 'Labelnya di atas kotak, bukan di dalamnya',
-    why: 'Teks di dalam kotak hilang begitu orang mulai mengetik, dan mereka lupa kotak itu buat apa.',
+    rule: 'Label di atas field, bukan di dalamnya',
+    why: 'Placeholder hilang begitu orang mulai ngetik, dan mereka lupa field itu buat apa.',
     yes: field('Nama toko', 'Kedai Embun'),
     no: field('', '<span style="color: var(--av-text-muted)">Nama toko</span>'),
   },
   {
-    rule: 'Bilang salah sesudah selesai mengetik',
-    why: 'Email selalu salah sebelum huruf terakhirnya. Menegur di tengah jalan cuma bikin orang berhenti.',
+    rule: 'Validasi sesudah orang selesai ngetik',
+    why: 'Email selalu salah sebelum huruf terakhirnya. Ditegur di tengah jalan cuma bikin orang berhenti.',
     yes: field('Email', 'sari@kedai'),
     no: field('Email', 'sari@kedai', 'Emailnya belum lengkap.', true),
   },
@@ -94,34 +94,34 @@ const WORDS: Rule[] = [
 const list = (rules: Rule[]) => `<ul class="rules">${each(
   rules,
   ({ rule, why, yes, no }) => `<li class="av-enter"><div><h4>${rule}</h4><p>${why}</p></div>
-    <div class="examples" aria-hidden="true"><div>${yes}<b>${icon('check')}Begini</b></div><div data-no>${no}<b>${icon('cross')}Jangan</b></div></div></li>`,
+    <div class="examples" aria-hidden="true"><div>${yes}<b>${icon('check')}Do</b></div><div data-no>${no}<b>${icon('cross')}Don't</b></div></div></li>`,
 )}</ul>`;
 
 export const guidelines: Chapter = {
-  id: 'aturan',
-  title: 'Aturan',
-  note: 'Token dan komponen saja belum cukup. Ini kebiasaan yang bikin hasilnya tetap satu keluarga, dan alasannya.',
+  id: 'guidelines',
+  title: 'Guidelines',
+  note: 'Token dan component aja belum cukup. Ini kebiasaan yang bikin hasilnya tetap satu keluarga, lengkap sama alasannya.',
   look: 'rules',
   sections: [
     {
-      id: 'prinsip',
-      title: 'Prinsip',
-      note: 'Tiga kebiasaan yang dipakai di semua bagian sebelum ini.',
-      words: 'guidelines principles token semantik cahaya konsisten',
+      id: 'principles',
+      title: 'Principles',
+      note: 'Tiga kebiasaan yang dipakai di semua chapter sebelum ini.',
+      words: 'guidelines principles token semantik cahaya konsisten prinsip aturan',
       body: list(PRINCIPLES),
     },
     {
-      id: 'buat-semua-orang',
-      title: 'Buat semua orang',
-      note: 'Bukan tambahan di akhir. Kebanyakan sudah diurus tokennya, sisanya tinggal jangan dirusak.',
+      id: 'accessibility',
+      title: 'Accessibility',
+      note: 'Bukan tambahan di akhir. Kebanyakan sudah di-handle token-nya, sisanya tinggal jangan dirusak.',
       words: 'aksesibilitas accessibility a11y kontras fokus keyboard sentuh buta warna',
       body: list(EVERYONE),
     },
     {
-      id: 'kata-kata',
-      title: 'Kata-kata',
-      note: 'Teks juga bagian dari desainnya. Pendek, jelas, dan langsung bisa ditindaklanjuti.',
-      words: 'copywriting tulisan label error validasi formulir tombol',
+      id: 'ux-writing',
+      title: 'UX writing',
+      note: 'Teks juga bagian dari design. Pendek, jelas, dan langsung bisa ditindaklanjuti.',
+      words: 'copywriting tulisan label error validasi formulir tombol kata-kata',
       body: list(WORDS),
     },
   ],

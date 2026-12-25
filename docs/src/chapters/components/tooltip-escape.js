@@ -1,4 +1,4 @@
-// Escape menutup tooltip. Baru bisa muncul lagi setelah kursor dan fokusnya pergi dari situ.
+// Escape closes the tooltip. It can only come back once the pointer and the focus have both left.
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
   const open = document.querySelectorAll('.av-tip:is(:hover, :focus-within)');

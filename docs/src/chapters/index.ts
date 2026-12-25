@@ -1,11 +1,11 @@
 import type { Look } from '../rings';
-import { components } from './komponen';
-import { colour } from './warna';
-import { guidelines } from './aturan';
+import { components } from './components';
+import { colour } from './color';
+import { guidelines } from './guidelines';
 import { logo } from './logo';
-import { motion } from './gerak';
-import { shape } from './bentuk';
-import { type } from './tipografi';
+import { motion } from './motion';
+import { shape } from './shape';
+import { type } from './typography';
 
 export interface Section {
   id: string;

@@ -20,7 +20,7 @@ const FIELDS: Record<string, { id: string; label: string; placeholder: string; s
     states: {
       '': { note: 'Dipakai buat masuk.' },
       invalid: { text: 'sari@kedaiteh', note: 'Alamatnya belum lengkap. Contohnya sari@kedaiteh.example.' },
-      readonly: { text: 'sari@kedaiteh.example', note: 'Gantinya di halaman Akun. Di sini cuma bisa disalin.' },
+      readonly: { text: 'sari@kedaiteh.example', note: 'Gantinya di halaman Akun. Di sini cuma bisa di-copy.' },
       disabled: { note: 'Bisa diisi setelah kamu pilih kirim nota.' },
     },
   },
@@ -56,18 +56,18 @@ const search = (hint: boolean, off: boolean) => `<label class="av-search">
 export const section: Section = {
   id: 'input',
   title: 'Input',
-  note: 'Kotak buat mengetik, termasuk pencarian. Kalau isinya salah, tepinya menebal dan catatannya bilang harus diapakan.',
+  note: 'Text field, textarea, dan search. Kalau isinya invalid, border-nya menebal dan note-nya bilang harus diapakan.',
   words: 'av-input av-field av-search field textarea form kolom isian pencarian search placeholder error salah readonly disabled',
   body: `<div class="stage playground av-enter"><div class="view"></div>
-      <div class="tools">${choice('field-kind', 'Jenis', { input: 'Satu baris', textarea: 'Banyak baris' })}${choice('field-state', 'Keadaan', { '': 'Biasa', invalid: 'Salah', readonly: 'Baca saja', disabled: 'Mati' })}</div></div>
-    ${code('', 'kode Input', 'input.css')}
+      <div class="tools">${choice('field-kind', 'Type', { input: 'Input', textarea: 'Textarea' })}${choice('field-state', 'State', { '': 'Default', invalid: 'Invalid', readonly: 'Read-only', disabled: 'Disabled' })}</div></div>
+    ${code('', 'Input', 'input.css')}
     <div class="stage playground av-enter"><div class="view"><div></div><p></p></div>
-      <div class="tools">${toggle('search-hint', 'Petunjuk tombol', true)}${toggle('search-off', 'Mati')}</div></div>
-    ${code('', 'kode Search', 'input.css')}
+      <div class="tools">${toggle('search-hint', 'Shortcut hint', true)}${toggle('search-off', 'Disabled')}</div></div>
+    ${code('', 'Search', 'input.css')}
     ${guide(
       'Jawabannya harus diketik: nama, alamat, catatan. Pakai Search kalau yang diketik buat mencari sesuatu.',
-      'Pilihannya cuma beberapa. Tampilkan saja semuanya, jadi orang tinggal menekan. Contoh isian juga jangan dijadikan label, karena hilang begitu orang mulai mengetik.',
-      'Merah saja nggak cukup, karena nggak semua orang bisa membedakannya. Jadi tepinya ikut menebal, ada ikonnya, dan catatannya bilang cara membetulkannya.',
+      'Pilihannya cuma beberapa. Tampilkan aja semuanya, jadi orang tinggal pilih. Placeholder juga jangan dijadikan label, karena hilang begitu orang mulai ngetik.',
+      'Merah aja nggak cukup, karena nggak semua orang bisa membedakannya. Jadi border-nya ikut menebal, ada icon, dan note-nya bilang cara membetulkannya.',
     )}`,
   start(root) {
     const [fields, searches] = root.querySelectorAll<HTMLElement>('.stage');
@@ -79,7 +79,7 @@ export const section: Section = {
     live(find('.tools', searches), (_, has) => {
       const off = has('search-off');
       searchCode.textContent = find('.view > div', searches).innerHTML = search(has('search-hint'), off);
-      find('.view > p', searches).textContent = off ? 'Selama mati, petunjuknya ikut hilang.' : 'Ketik sesuatu. Tombol hapusnya baru muncul setelah ada isinya.';
+      find('.view > p', searches).textContent = off ? 'Waktu disabled, shortcut hint-nya ikut hilang.' : 'Ketik sesuatu. Clear button baru muncul setelah ada isinya.';
     });
 
     // The hint has to be true. The key only counts while the search is on screen, and not while people type somewhere else.

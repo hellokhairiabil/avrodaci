@@ -7,7 +7,7 @@ import './badge.css';
 export const order = 2;
 
 const BADGES = [
-  ['', 'Draf', 'copy'],
+  ['', 'Draft', 'copy'],
   ['--highlight', 'Aktif', 'check'],
   ['--danger', 'Gagal', 'cross'],
   ['--inverse', 'Baru', 'plus'],
@@ -16,15 +16,15 @@ const BADGES = [
 export const section: Section = {
   id: 'badge',
   title: 'Badge',
-  note: 'Label kecil buat status atau jumlah. Semua angka sama lebar, jadi badge-nya nggak goyang waktu hitungannya naik.',
+  note: 'Label kecil buat status atau count. Semua angka sama lebar, jadi badge-nya nggak goyang waktu count-nya naik.',
   words: 'av-badge label status tag angka jumlah highlight danger inverse',
   body: `<div class="stage playground av-enter"><div class="view"><div class="row"></div></div>
-      <div class="tools">${choice('content', 'Isi', { word: 'Kata', count: 'Angka' })}${toggle('icon', 'Ikon')}${slider('count', 'Jumlah', 1, 120, 1, 3)}</div></div>
-    ${code('', 'kode Badge', 'badge.css')}
+      <div class="tools">${choice('content', 'Content', { word: 'Text', count: 'Number' })}${toggle('icon', 'Icon')}${slider('count', 'Count', 1, 120, 1, 3)}</div></div>
+    ${code('', 'Badge', 'badge.css')}
     ${guide(
-      'Orang perlu melihat status atau jumlah sekilas: pesanan yang masih draf, tiga pesan baru di menu.',
-      'Harus bisa ditekan. Badge kelihatan diam, jadi nggak ada yang akan mencoba menekannya. Pakai Button.',
-      'Statusnya dibaca dari teksnya, warnanya cuma membantu. Angka merah sendirian nggak menjelaskan apa-apa, jadi tulis "3&nbsp;gagal".',
+      'Orang perlu lihat status atau count sekilas: order yang masih draft, tiga pesan baru di menu.',
+      'Harus bisa ditekan. Badge kelihatan pasif, jadi nggak ada yang bakal coba menekannya. Pakai Button.',
+      'Statusnya dibaca dari teksnya, warna cuma membantu. Angka merah sendirian nggak menjelaskan apa-apa, jadi tulis "3&nbsp;gagal".',
     )}`,
   start(root) {
     const [playground, snippet] = [find('.playground', root), find('.code code', root)];
