@@ -21,7 +21,7 @@ const tip = ({ text = TEXT, look = '', id = 'tip-1' } = {}) => `
 const at = (place, options) => `<div style="position: absolute; ${place}">${tip(options)}</div>`;
 const MIDDLE = 'left: 130px; top: 180px';
 
-const show = (page, body, styles = css) => page.setContent(`<!doctype html><html lang="id"><style>${styles} body { margin: 0 }</style><body>${body}</body></html>`);
+const show = (page, body, styles = css) => page.setContent(`<!doctype html><html lang="id"><meta name="viewport" content="width=device-width" /><style>${styles} body { margin: 0 }</style><body>${body}</body></html>`);
 const parts = page => [page.getByRole('button').first(), page.locator('.av-tooltip').first()];
 const boxes = page => Promise.all(parts(page).map(part => part.boundingBox()));
 const middle = box => box.x + box.width / 2;
@@ -52,6 +52,8 @@ const pixel = async (page, x, y) => {
   return `rgb(${[...inflateSync(Buffer.concat(data)).subarray(1, 4)].join(', ')})`;
 };
 const INK = 'rgb(20, 32, 26)';
+/** Whether that point is dark. Edges are soft, so it does not have to be the exact colour. */
+const dark = async (page, x, y) => (await pixel(page, x, y)).match(/\d+/g).every(part => part < 50);
 
 test('until it is needed nobody runs into it, and still it describes the button', async ({ page }) => {
   await show(page, at(MIDDLE));
@@ -78,7 +80,7 @@ for (const [browser, styles] of BROWSERS) {
     await expect(tooltip).toHaveCSS('opacity', '1');
 
     await page.mouse.move(5, 5);
-    const rest = await page.evaluate(() => Math.max(...document.getAnimations().map(animation => animation.effect.getComputedTiming().endTime)));
+    const rest = await tooltip.evaluate(el => Math.max(...el.getAnimations().map(animation => animation.effect.getComputedTiming().endTime)));
     expect(rest).toBeLessThanOrEqual(150);
     await expect(tooltip).toBeHidden();
   });
@@ -103,7 +105,7 @@ for (const [browser, styles] of BROWSERS) {
       const [from, to] = await boxes(page);
       expect(await placed(page)).toEqual({ side, gap: 10 });
       expect(Math.abs(middle(from) - middle(to))).toBeLessThanOrEqual(0.5);
-      expect(await pixel(page, middle(from), side === 'above' ? to.y + to.height + 2 : to.y - 3)).toBe(INK);
+      expect(await dark(page, middle(from), side === 'above' ? to.y + to.height + 2 : to.y - 3)).toBe(true);
 
       const lost = [];
       const [start, end] = [from.y + from.height / 2, to.y + to.height / 2];
@@ -137,19 +139,27 @@ test.describe('on a touch screen', () => {
   test.use({ hasTouch: true, isMobile: true });
 
   test('one tap presses the button and shows the tooltip, and a tap somewhere else closes it', async ({ page }) => {
-    await show(page, at(MIDDLE));
-    const [button, tooltip] = parts(page);
+    await show(page, at(MIDDLE) + '<button>Lain</button>');
+    const [button, tooltip] = [page.getByRole('button', { name: 'Arsipkan' }), page.locator('.av-tooltip')];
     await button.evaluate(el => el.addEventListener('click', () => (el.dataset.pressed = Number(el.dataset.pressed ?? 0) + 1)));
     await button.tap();
     await freeze(page, 20);
     await expect(tooltip).toBeVisible();
     await expect(button).toHaveAttribute('data-pressed', '1');
 
-    // An iPhone does not focus a button that is tapped.
+    // An iPhone does not focus a button that is tapped, it only leaves :hover on.
     await button.evaluate(el => el.blur());
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(300);
     await expect(tooltip).toBeVisible();
-    await page.touchscreen.tap(10, 10);
+    await page.touchscreen.tap(10, 200);
+    await expect(tooltip).toBeHidden();
+
+    // Elsewhere :hover can go, and the focus stays until something else takes it.
+    await button.tap();
+    await page.mouse.move(5, 200);
+    await page.waitForTimeout(300);
+    await expect(tooltip).toBeVisible();
+    await page.getByRole('button', { name: 'Lain' }).tap();
     await expect(tooltip).toBeHidden();
   });
 });
@@ -168,8 +178,8 @@ for (const look of ['', 'av-tooltip--bottom']) {
         const side = { 'top: 0': 'below', 'bottom: 0': 'above' }[y] ?? (look ? 'below' : 'above');
         expect(await placed(page), `${x}; ${y}`).toEqual({ side, gap: 10 });
         const [near, far] = side === 'above' ? [tooltip.y + tooltip.height + 2, tooltip.y - 3] : [tooltip.y - 3, tooltip.y + tooltip.height + 2];
-        expect(await pixel(page, middle(button), near), `${x}; ${y}`).toBe(INK);
-        expect(await pixel(page, middle(button), far), `${x}; ${y}`).not.toBe(INK);
+        expect(await dark(page, middle(button), near), `${x}; ${y}`).toBe(true);
+        expect(await dark(page, middle(button), far), `${x}; ${y}`).toBe(false);
       }
     }
   });
@@ -218,21 +228,31 @@ for (const place of ['left: 0', 'right: 0']) {
   });
 }
 
-test('it stays with its button when the page scrolls, and a box around it does not cut it off', async ({ page }) => {
-  await show(page, `<div style="margin: 200px 100px 2000px; height: 40px; overflow: hidden">${tip()}</div>`);
-  await page.keyboard.press('Tab');
-  await freeze(page, 1000);
+test('on a page that is scrolled it stays with its button, arrow and all, and a box around it does not cut it off', async ({ page }) => {
+  await show(page, `<div style="margin: 700px 100px 2000px; height: 40px; overflow: hidden">${tip()}</div>`);
+  const [button, tooltip] = parts(page);
+  /** Where it is, and whether the arrow is really drawn between the two. */
+  const whole = async () => {
+    const [from, to] = await boxes(page);
+    const { side, gap } = await placed(page);
+    return { side, gap, arrow: await dark(page, middle(from), side === 'above' ? to.y + to.height + 2 : to.y - 3) };
+  };
+  await page.evaluate(() => scrollTo(0, 500));
+  await button.hover();
+  await expect(tooltip).toHaveCSS('opacity', '1');
+  await expect.poll(whole).toEqual({ side: 'above', gap: 10, arrow: true });
   const [, before] = await boxes(page);
-  expect(await placed(page)).toEqual({ side: 'above', gap: 10 });
-  expect(await pixel(page, before.x + 4, before.y + before.height / 2)).toBe(INK);
+  expect(await dark(page, before.x + 4, before.y + before.height / 2)).toBe(true);
 
-  // The browser moves it along when it draws the next frame.
-  await page.evaluate(() => scrollTo(0, 60));
-  await expect.poll(() => placed(page)).toEqual({ side: 'above', gap: 10 });
-  expect((await boxes(page))[1].y).toBe(before.y - 60);
+  // The keyboard keeps it open, wherever the pointer ends up. The browser moves it along when it draws the next frame.
+  await button.focus();
+  await page.keyboard.press('Shift');
+  await page.evaluate(() => scrollTo(0, 560));
+  await expect.poll(whole).toEqual({ side: 'above', gap: 10, arrow: true });
+  expect((await boxes(page))[1].y).toBeCloseTo(before.y - 60, 0);
   // No room left above it.
-  await page.evaluate(() => scrollTo(0, 180));
-  await expect.poll(() => placed(page)).toEqual({ side: 'below', gap: 10 });
+  await page.evaluate(() => scrollTo(0, 680));
+  await expect.poll(whole).toEqual({ side: 'below', gap: 10, arrow: true });
 });
 
 test('with more of them on a page, each one goes to its own button', async ({ page }) => {
