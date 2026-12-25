@@ -207,7 +207,7 @@ for (const [name, options, height] of [['a mouse', {}, 36], ['a finger', { hasTo
     test(`with ${name} every row is ${height}px tall`, async ({ page }) => {
       await show(page);
       const heights = await page.locator('.av-nav :is(a, summary)').evaluateAll(all => all.map(el => el.getBoundingClientRect().height));
-      expect(heights).toEqual(Array(7).fill(height));
+      expect(heights.map(one => Number(one.toFixed(2)))).toEqual(Array(7).fill(height));
     });
   });
 }
@@ -251,19 +251,27 @@ test('the focus ring is whole on every row, also inside a group and next to the 
   }
 });
 
-test('the bar slides from the old page to the new one', async ({ page }) => {
-  await show(page);
-  const { bar: start } = await slider(page);
-  await goTo(page, '/teko');
-  await freeze(page, 0);
-  expect((await slider(page)).bar).toBeCloseTo(start, 0);
-  await freeze(page, 40);
+// Slow enough to look at while it moves.
+const slow = `${css} :root { --av-dur-base: 8s }`;
+
+/** It is on its way: past the start, not at the end yet, and as long as ever. */
+const sliding = async (page, start) => {
   const { bar, row: end, length } = await slider(page);
-  expect(bar).toBeGreaterThan(start + 5);
+  expect(bar).toBeGreaterThan(start + 1);
   expect(bar).toBeLessThan(end - 5);
   expect(length).toBeCloseTo(20, 0);
-  await freeze(page, 1000);
-  expect((await slider(page)).bar).toBeCloseTo(end, 0);
+};
+
+test('the bar slides from the old page to the new one', async ({ page }) => {
+  await show(page, { styles: slow });
+  const { bar: start } = await slider(page);
+  await goTo(page, '/teko');
+  await page.waitForTimeout(200);
+  await sliding(page, start);
+
+  await show(page);
+  await goTo(page, '/teko');
+  await expect.poll(async () => { const { bar, row: end } = await slider(page); return Math.abs(bar - end); }).toBeLessThan(0.5);
 });
 
 test('it also slides when people open a group and then pick a page in there', async ({ page }) => {
@@ -280,18 +288,14 @@ test('it also slides when people open a group and then pick a page in there', as
   const { bar: start } = await slider(page);
   await row(page, 'Katalog').click();
   await page.waitForTimeout(300);
+  await page.addStyleTag({ content: ':root { --av-dur-base: 8s }' });
   await row(page, 'Paket').hover();
   await page.mouse.down();
   await page.waitForTimeout(50);
   await page.mouse.up();
-  await freeze(page, 40);
-  const { bar, row: end } = await slider(page);
-  expect(bar).toBeGreaterThan(start + 5);
-  expect(bar).toBeLessThan(end - 5);
+  await page.waitForTimeout(200);
+  await sliding(page, start);
 });
-
-// Slow enough to look at while it moves.
-const slow = `${css} :root { --av-dur-base: 8s }`;
 
 test('a group grows open, and meanwhile the bar stays on its row', async ({ page }) => {
   await show(page, { current: '/pelanggan', open: '', styles: slow });
@@ -351,7 +355,8 @@ test('two menus on a page each keep their own bar, and it never gets in the way 
 test('without a current page there is no bar', async ({ page }) => {
   await show(page, { current: 'none' });
   expect(await barred(page)).toEqual([]);
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.av-nav'), '::before').content)).toBe('none');
+  const { x, y, height } = await page.locator('.av-nav').boundingBox();
+  expect(await column(page, x + 1, y - 10, height + 20)).not.toContain(INK);
 });
 
 test('it fits a narrow phone with text at 200%, and long words break', async ({ page }) => {

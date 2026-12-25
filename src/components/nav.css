@@ -151,23 +151,34 @@
     pointer-events: none;
   }
 
-  /* One bar for the whole menu, that slides to whichever row has the mark. When a group opens, the rows below it move bit by bit,
-     and this bar would run after its own row. So as long as people are at the title of a group, every row draws its own again. */
+  /* One bar for the whole menu, that slides to whichever row has the mark. */
   @supports (anchor-scope: --av-nav-now) {
-    .av-nav:has([aria-current='page']):not(:has(summary:is(:hover, :focus))) {
+    .av-nav {
       --_own-bar: hidden;
 
       anchor-scope: --av-nav-now;
+    }
 
-      /* At 100% from both sides nothing is left of it. That is for a page inside a group that the browser has not drawn yet. */
+    /* At 100% from both sides nothing is left of it. That is for a menu without a current page, and for a page inside a group
+       that the browser has not drawn yet. */
+    .av-nav::before {
+      top: calc(anchor(--av-nav-now top, 100%) + var(--av-space-2));
+      bottom: calc(anchor(--av-nav-now bottom, 100%) + var(--av-space-2));
+      left: anchor(--av-nav-now left, 0%);
+      transition-property: top, bottom, left;
+      transition-duration: var(--av-dur-base);
+      transition-timing-function: var(--av-ease-out);
+      content: '';
+    }
+
+    /* When a group opens, the rows below it move bit by bit, and this bar would run after its own row. So as long as people are
+       at the title of a group, every row draws its own again. It has to be the only :has() on the menu itself: Safari does not
+       slide the bar when such a rule has something to do with the change (webkit.org/b/332060). */
+    .av-nav:has(summary:is(:hover, :focus)) {
+      --_own-bar: visible;
+
       &::before {
-        top: calc(anchor(--av-nav-now top, 100%) + var(--av-space-2));
-        bottom: calc(anchor(--av-nav-now bottom, 100%) + var(--av-space-2));
-        left: anchor(--av-nav-now left, 0%);
-        transition-property: top, bottom, left;
-        transition-duration: var(--av-dur-base);
-        transition-timing-function: var(--av-ease-out);
-        content: '';
+        content: none;
       }
     }
   }
