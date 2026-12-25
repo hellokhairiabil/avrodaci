@@ -159,13 +159,15 @@
       anchor-scope: --av-nav-now;
     }
 
-    /* Without a current page it has nothing to hold on to, and no height. Safari only slides it when position-anchor has the name. */
+    /* Without a current page it has nothing to hold on to, and no height. Safari only slides it when position-anchor has the name.
+       A height instead of a bottom, or it would stretch when something else in the menu grows or shrinks meanwhile. */
     .av-nav::before {
       position-anchor: --av-nav-now;
       top: calc(anchor(top) + var(--av-space-2));
-      bottom: calc(anchor(bottom) + var(--av-space-2));
+      bottom: auto;
       left: anchor(left);
-      transition-property: top, bottom, left;
+      height: calc(anchor-size(height) - 2 * var(--av-space-2));
+      transition-property: top, left, height;
       transition-duration: var(--av-dur-base);
       transition-timing-function: var(--av-ease-out);
       content: '';

@@ -12,7 +12,7 @@ const BROWSERS = [['with the newest CSS', css], ['without it', css.replace(/@sup
 test.use({ deviceScaleFactor: 1 });
 
 const icon = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>';
-const show = (page, { current = '/pesanan', open = 'open', width = 240, styles = css } = {}) => {
+const show = async (page, { current = '/pesanan', open = 'open', width = 240, styles = css } = {}) => {
   const nav = `
     <nav class="av-nav" aria-label="Utama" style="width: ${width}px">
       <a href="/">${icon}Beranda</a>
@@ -26,7 +26,9 @@ const show = (page, { current = '/pesanan', open = 'open', width = 240, styles =
       <a href="/pelanggan">${icon}Pelanggan dan alamat <span class="av-nav__count">1.204</span></a>
     </nav>`;
   const marked = nav.replace(`href="${current}"`, '$& aria-current="page"');
-  return page.setContent(`<!doctype html><html lang="id"><meta name="viewport" content="width=device-width" /><style>${styles} ${font} body { margin: 40px }</style><body>${marked}</body></html>`);
+  await page.setContent(`<!doctype html><html lang="id"><meta name="viewport" content="width=device-width" /><style>${styles} ${font} body { margin: 40px }</style><body>${marked}</body></html>`);
+  // Until then the labels are wider, and one of them needs a second line.
+  await page.evaluate(() => document.fonts.ready);
 };
 const row = (page, name) => page.locator('.av-nav :is(a, summary)', { hasText: name });
 const goTo = (page, to) =>
@@ -281,6 +283,15 @@ test('the bar slides from the old page to the new one', async ({ page }) => {
   await show(page);
   await goTo(page, '/teko');
   await expect.poll(async () => { const { bar, row: end } = await slider(page); return Math.abs(bar - end); }).toBeLessThan(0.5);
+});
+
+test('the bar stays as long as ever when the menu gets shorter on the way', async ({ page }) => {
+  await show(page, { styles: slow(8) });
+  const { bar: start } = await slider(page);
+  await goTo(page, '/teko');
+  await expect.poll(async () => (await slider(page)).bar).toBeGreaterThan(start + 1);
+  await row(page, 'Pelanggan').evaluate(el => el.remove());
+  await sliding(page, start);
 });
 
 test('it also slides when people open a group and then pick a page in there', async ({ page }) => {
