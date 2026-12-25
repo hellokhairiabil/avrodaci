@@ -1,1 +1,1 @@
-tooltip nav
+tooltip nav --repeat-each=2
