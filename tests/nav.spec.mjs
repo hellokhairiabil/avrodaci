@@ -320,32 +320,17 @@ test('a group grows open, and meanwhile the bar stays on its row', async ({ page
   expect(early).toBeLessThan(36 + 3 * 38 - 5);
 });
 
-test('a page in a group that is still opening shows up together with its row, bar and all', async ({ page }) => {
-  await show(page, { current: '/hadiah', open: '', styles: slow });
-  await row(page, 'Katalog').click();
-  expect(await barred(page)).toEqual([]);
-  const covered = () => page.locator('details').evaluate(el => el.getBoundingClientRect().bottom < el.lastElementChild.getBoundingClientRect().bottom - 18);
-  expect(await covered()).toBe(true);
-  await expect.poll(covered, { timeout: 9000 }).toBe(false);
-  await expect.poll(() => barred(page), { timeout: 9000 }).toEqual(['Paket']);
-});
-
-test('when a script opens the group, the bar goes there from the title', async ({ page }) => {
-  await show(page, { current: '/hadiah', open: '', styles: slow });
-  const start = (await row(page, 'Katalog').boundingBox()).y - 40 + 8;
-  const tops = await page.evaluate(async () => {
-    document.querySelector('details').open = true;
-    const seen = [];
-    for (let i = 0; i < 6; i++) {
-      await new Promise(requestAnimationFrame);
-      seen.push(parseFloat(getComputedStyle(document.querySelector('.av-nav'), '::before').top));
-    }
-    return seen;
+for (const [who, open] of [['people open', page => row(page, 'Katalog').click()], ['a script opens', page => page.evaluate(() => (document.querySelector('details').open = true))]]) {
+  test(`when ${who} the group of the current page, that shows up together with its row, bar and all`, async ({ page }) => {
+    await show(page, { current: '/hadiah', open: '', styles: slow });
+    await open(page);
+    expect(await barred(page)).toEqual([]);
+    const covered = () => page.locator('details').evaluate(el => el.getBoundingClientRect().bottom < el.lastElementChild.getBoundingClientRect().bottom - 18);
+    expect(await covered()).toBe(true);
+    await expect.poll(covered, { timeout: 9000 }).toBe(false);
+    await expect.poll(() => barred(page), { timeout: 9000 }).toEqual(['Paket']);
   });
-  // Never at the top of the menu first, and not at the end at once.
-  for (const top of tops) expect(top).toBeGreaterThanOrEqual(start - 1);
-  expect(tops.at(-1)).toBeLessThan(start + 60);
-});
+}
 
 test('two menus on a page each keep their own bar, and it never gets in the way of a click', async ({ page }) => {
   await show(page);

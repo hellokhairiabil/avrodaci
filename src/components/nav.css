@@ -159,12 +159,13 @@
       anchor-scope: --av-nav-now;
     }
 
-    /* At 100% from both sides nothing is left of it. That is for a menu without a current page, and for a page inside a group
-       that the browser has not drawn yet. */
+    /* Without a current page it has nothing to hold on to, and no height. The name stands apart, because Safari does not slide a bar
+       that has it inside anchor(). */
     .av-nav::before {
-      top: calc(anchor(--av-nav-now top, 100%) + var(--av-space-2));
-      bottom: calc(anchor(--av-nav-now bottom, 100%) + var(--av-space-2));
-      left: anchor(--av-nav-now left, 0%);
+      position-anchor: --av-nav-now;
+      top: calc(anchor(top) + var(--av-space-2));
+      bottom: calc(anchor(bottom) + var(--av-space-2));
+      left: anchor(left);
       transition-property: top, bottom, left;
       transition-duration: var(--av-dur-base);
       transition-timing-function: var(--av-ease-out);
