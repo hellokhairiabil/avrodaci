@@ -100,7 +100,7 @@
   }
 
   .av-nav__group::details-content {
-    background: linear-gradient(var(--av-border), var(--av-border)) calc(var(--av-space-3) + 0.5em) 0 / 1px 100% no-repeat;
+    background: linear-gradient(var(--av-border), var(--av-border)) calc(var(--av-space-3) + 0.5em) 0 / 1px 100% no-repeat content-box;
   }
 
   @media (hover: hover) {
@@ -191,14 +191,15 @@
       &::details-content {
         display: flow-root;
         height: 0;
-        overflow: clip;
-        /* Room for the focus ring. */
-        overflow-clip-margin: 4px;
+        overflow-y: clip;
         transition: height var(--av-dur-base) var(--av-ease-out), content-visibility var(--av-dur-base) allow-discrete;
       }
 
+      /* 4px more at the top and the bottom for the focus ring, that the margins take away again. Safari has no overflow-clip-margin. */
       &[open]::details-content {
         height: auto;
+        padding-block: 4px;
+        margin-block: -4px;
       }
     }
   }

@@ -8,6 +8,9 @@ const font = `@font-face { font-family: 'Mona Sans'; font-weight: 200 900; src: 
 // The second one is the same file, in a browser without anchor positioning and without sizes that can grow to auto.
 const BROWSERS = [['with the newest CSS', css], ['without it', css.replace(/@supports[^{]+/g, '@supports (av: none) ')]];
 
+// The pictures below are read pixel by pixel, and Playwright's Safari would have two for one.
+test.use({ deviceScaleFactor: 1 });
+
 const icon = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>';
 const show = (page, { current = '/pesanan', open = 'open', width = 240, styles = css } = {}) => {
   const nav = `
@@ -23,7 +26,7 @@ const show = (page, { current = '/pesanan', open = 'open', width = 240, styles =
       <a href="/pelanggan">${icon}Pelanggan dan alamat <span class="av-nav__count">1.204</span></a>
     </nav>`;
   const marked = nav.replace(`href="${current}"`, '$& aria-current="page"');
-  return page.setContent(`<!doctype html><html lang="id"><style>${styles} ${font} body { margin: 40px }</style><body>${marked}</body></html>`);
+  return page.setContent(`<!doctype html><html lang="id"><meta name="viewport" content="width=device-width" /><style>${styles} ${font} body { margin: 40px }</style><body>${marked}</body></html>`);
 };
 const row = (page, name) => page.locator('.av-nav :is(a, summary)', { hasText: name });
 const goTo = (page, to) =>
@@ -101,9 +104,15 @@ for (const [browser, styles] of BROWSERS) {
     const arrow = () => title.evaluate(el => getComputedStyle(el, '::after').rotate);
     const closed = await arrow();
     await expect(inside).toBeHidden();
-    await title.click();
+    // On its last pixel, open and closed: nothing of the group may lie over its title.
+    const edge = { position: { x: 100, y: 35 } };
+    await title.click(edge);
     await expect(inside).toBeVisible();
     await expect.poll(arrow).not.toBe(closed);
+    await title.click(edge);
+    await expect(inside).toBeHidden();
+    await title.press('Enter');
+    await expect(inside).toBeVisible();
     await title.press('Enter');
     await expect(inside).toBeHidden();
     await expect.poll(arrow).toBe(closed);

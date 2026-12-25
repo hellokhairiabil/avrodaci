@@ -9,19 +9,48 @@
   Ditutup  data-av-closed di av-tip, buat Escape. Itu butuh JavaScript, dan skripnya ada di docs.
 */
 @layer av.components {
-  /* Without this the browser does not know it is a length, and jumps instead of moving. */
+  /* How far it still has to move. Registered, or it would jump. And inherited, so it can run on av-tip:
+     on the tooltip itself Safari loses it when the tooltip changes sides. */
   @property --_tip-shift {
     syntax: '<length>';
-    inherits: false;
+    inherits: true;
     initial-value: 0px;
   }
 
   .av-tip {
+    /* Closed. Whatever opens it only swaps these. */
+    --_show: none;
+    --_seen: 0;
+    --_tip-shift: var(--av-space-1);
     /* Just enough for the arrow to stay clear of the focus ring. */
     --_gap: 0.625rem;
 
     position: relative;
     display: inline-flex;
+    transition: --_tip-shift var(--av-dur-base) var(--av-ease-out);
+    transition-delay: var(--_wait, initial);
+  }
+
+  .av-tip:is(:hover, :has(:focus-visible)):not([data-av-closed]) {
+    --_show: block;
+    --_seen: 1;
+    --_tip-shift: 0px;
+  }
+
+  /* After a tap the button has the focus, but not :focus-visible. An iPhone gives it no focus at all. There :hover stays on instead. */
+  @media (hover: none) {
+    .av-tip:focus-within:not([data-av-closed]) {
+      --_show: block;
+      --_seen: 1;
+      --_tip-shift: 0px;
+    }
+  }
+
+  /* A pointer that only passes by should not set it off. */
+  @media (hover: hover) {
+    .av-tip:hover:not(:has(:focus-visible)) {
+      --_wait: calc(var(--av-dur-base) * 2);
+    }
   }
 
   .av-tooltip,
@@ -29,11 +58,10 @@
     position: absolute;
     z-index: 10;
     left: 50%;
-    display: none;
+    display: var(--_show);
     background: var(--av-inverse-bg);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--av-dur-fast) var(--av-ease-out), display var(--av-dur-fast) allow-discrete;
+    animation: av-tooltip var(--av-dur-base) var(--av-ease-out) backwards;
+    animation-delay: var(--_wait, initial);
   }
 
   .av-tooltip {
@@ -55,7 +83,10 @@
     text-align: center;
     text-wrap: balance;
     overflow-wrap: anywhere;
+    opacity: var(--_seen);
     translate: -50%;
+    /* Only the tooltip fades out, the arrow goes at once. Safari hangs when the two fade while one is tied to the other. */
+    transition: opacity var(--av-dur-fast) var(--av-ease-out), display var(--av-dur-fast) allow-discrete;
   }
 
   .av-tooltip--bottom {
@@ -89,33 +120,10 @@
     translate: -50% -50%;
   }
 
-  /* On a phone, :hover stays on after a tap. Here that is what we want: an iPhone does not focus a button that is tapped. */
-  .av-tip:is(:hover, :has(:focus-visible)):not([data-av-closed]) {
-    & > .av-tooltip,
-    &::after {
-      display: block;
-      opacity: 1;
-      pointer-events: auto;
-      transition: none;
-      animation: av-tooltip var(--av-dur-base) var(--av-ease-out) backwards;
-    }
-  }
-
-  /* A pointer that only passes by should not set it off. */
-  @media (hover: hover) {
-    .av-tip:hover:not(:has(:focus-visible)) {
-      & > .av-tooltip,
-      &::after {
-        animation-delay: calc(var(--av-dur-base) * 2);
-      }
-    }
-  }
-
   @keyframes av-tooltip {
     from {
       visibility: hidden;
       opacity: 0;
-      --_tip-shift: var(--av-space-1);
     }
   }
 

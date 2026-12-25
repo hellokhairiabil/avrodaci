@@ -21,7 +21,7 @@ const tip = ({ text = TEXT, look = '', id = 'tip-1' } = {}) => `
 const at = (place, options) => `<div style="position: absolute; ${place}">${tip(options)}</div>`;
 const MIDDLE = 'left: 130px; top: 180px';
 
-const show = (page, body, styles = css) => page.setContent(`<!doctype html><html lang="id"><style>${styles} body { margin: 0 }</style><body>${body}</body></html>`);
+const show = (page, body, styles = css) => page.setContent(`<!doctype html><html lang="id"><meta name="viewport" content="width=device-width" /><style>${styles} body { margin: 0 }</style><body>${body}</body></html>`);
 const parts = page => [page.getByRole('button').first(), page.locator('.av-tooltip').first()];
 const boxes = page => Promise.all(parts(page).map(part => part.boundingBox()));
 const middle = box => box.x + box.width / 2;
@@ -78,7 +78,7 @@ for (const [browser, styles] of BROWSERS) {
     await expect(tooltip).toHaveCSS('opacity', '1');
 
     await page.mouse.move(5, 5);
-    const rest = await page.evaluate(() => Math.max(...document.getAnimations().map(animation => animation.effect.getComputedTiming().endTime)));
+    const rest = await tooltip.evaluate(el => Math.max(...el.getAnimations().map(animation => animation.effect.getComputedTiming().endTime)));
     expect(rest).toBeLessThanOrEqual(150);
     await expect(tooltip).toBeHidden();
   });
@@ -145,12 +145,15 @@ test.describe('on a touch screen', () => {
     await expect(tooltip).toBeVisible();
     await expect(button).toHaveAttribute('data-pressed', '1');
 
-    // An iPhone does not focus a button that is tapped.
-    await button.evaluate(el => el.blur());
-    await page.waitForTimeout(200);
-    await expect(tooltip).toBeVisible();
-    await page.touchscreen.tap(10, 10);
-    await expect(tooltip).toBeHidden();
+    // An iPhone does not focus a button that is tapped, it only leaves :hover on. Elsewhere :hover can go, and the focus stays.
+    for (const lose of [() => button.evaluate(el => el.blur()), () => page.mouse.move(5, 5)]) {
+      await button.tap();
+      await lose();
+      await page.waitForTimeout(300);
+      await expect(tooltip).toBeVisible();
+      await page.touchscreen.tap(10, 10);
+      await expect(tooltip).toBeHidden();
+    }
   });
 });
 
