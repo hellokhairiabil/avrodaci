@@ -1,0 +1,4 @@
+#nav .av-nav {
+  width: var(--width);
+  max-width: 100%;
+}

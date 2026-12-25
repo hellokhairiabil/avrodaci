@@ -1,0 +1,41 @@
+#pagination .view {
+  align-content: center;
+  gap: var(--av-space-6);
+}
+
+#pagination .view p {
+  font-weight: var(--av-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+#pagination .tools {
+  column-gap: var(--av-space-8);
+}
+
+/* The place that is measured. Its line shows how much room there is. */
+#pagination .place {
+  box-sizing: content-box;
+  max-width: calc(100% - 2 * var(--av-space-3) - 2px);
+  padding: var(--av-space-3);
+  border: 1px dashed var(--av-border);
+  border-radius: var(--av-radius-lg);
+}
+
+/* On a phone the place is always narrow, whatever the slider says. */
+@media (width < 40rem) {
+  #pagination .view {
+    padding-inline: var(--av-space-4);
+  }
+
+  #pagination .place {
+    width: 100% !important;
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+
+  #pagination .slider:has([name='page-width']) {
+    display: none;
+  }
+}

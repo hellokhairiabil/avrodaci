@@ -1,0 +1,359 @@
+/* The menu: beside the page on a wide screen, on top of it on a phone. */
+main {
+  padding: var(--av-space-2);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--av-space-2);
+  min-height: var(--av-tap-min);
+  color: inherit;
+  font: var(--av-font-weight-strong) 1.0625rem/1 var(--av-font-ui);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.brand svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.side,
+.bar {
+  background: var(--av-canvas);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--av-space-3);
+  padding: var(--av-space-3) var(--av-space-4) var(--av-space-4);
+}
+
+.side-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.side-top .av-button,
+.unfold {
+  width: 2.5rem;
+  padding: 0;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--av-text-muted);
+}
+
+.search svg {
+  position: absolute;
+  left: var(--av-space-3);
+  width: 1rem;
+}
+
+.search input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--av-space-3) 0 2.25rem;
+  border: 1px solid var(--av-border-control);
+  border-radius: var(--av-radius-md);
+  background: var(--av-surface);
+  color: var(--av-text);
+  /* Below 16px, iPhones zoom in on the field. */
+  font: 400 1rem var(--av-font-ui);
+}
+
+.search input::placeholder {
+  color: var(--av-text-muted);
+  opacity: 1;
+}
+
+.search kbd {
+  position: absolute;
+  right: var(--av-space-3);
+  font: var(--av-font-weight-medium) var(--av-font-size-xs) var(--av-font-ui);
+  pointer-events: none;
+}
+
+.search:focus-within kbd,
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.side nav {
+  position: relative;
+  flex: 1;
+  overflow: hidden auto;
+  margin-inline: calc(var(--av-space-2) * -1);
+  padding: var(--av-space-1) var(--av-space-2);
+}
+
+.side nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--av-space-2);
+  min-height: 2.25rem;
+  padding-inline: var(--av-space-2);
+  border-radius: var(--av-radius-sm);
+  color: var(--av-text);
+  font: var(--av-font-weight-medium) 0.9375rem/1.2 var(--av-font-ui);
+  text-decoration: none;
+}
+
+.side nav ol a {
+  color: var(--av-text-muted);
+  font-weight: var(--av-font-weight-normal);
+  font-size: var(--av-font-size-sm);
+}
+
+.side nav ol span {
+  width: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.side nav a[aria-current] {
+  color: var(--av-text);
+  font-weight: var(--av-font-weight-strong);
+}
+
+@media (hover: hover) {
+  .side nav a:hover {
+    background: var(--av-surface-hover);
+  }
+}
+
+@media (pointer: coarse) {
+  .side nav a {
+    min-height: var(--av-tap-min);
+  }
+}
+
+/* The logo, already spreading, in the colour of its chapter. */
+.spot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--av-text) 18%, transparent);
+  border-radius: var(--av-radius-full);
+  background: var(--a);
+  color: var(--on);
+}
+
+.spot svg {
+  width: 0.875rem;
+}
+
+/* A chapter opens where the reader is, and the marker slides along its sections. */
+.fold {
+  position: relative;
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-left: 1.25rem;
+  transition: grid-template-rows var(--av-dur-base) var(--av-ease-out);
+}
+
+.fold ol {
+  overflow: hidden;
+  padding-left: var(--av-space-2);
+  visibility: hidden;
+  transition: visibility var(--av-dur-base);
+}
+
+.open > .fold,
+.searching .fold {
+  grid-template-rows: 1fr;
+}
+
+.open > .fold ol,
+.searching .fold ol {
+  visibility: visible;
+}
+
+.fold::before,
+.fold::after {
+  position: absolute;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  content: '';
+}
+
+.fold::before {
+  inset-block: 0;
+  background: var(--av-border);
+}
+
+.fold::after {
+  top: 0;
+  height: 2.25rem;
+  background: var(--av-text);
+  opacity: 0;
+  translate: 0 calc(var(--at, 0) * 100%);
+  transition: translate var(--av-dur-base) var(--av-ease-out), opacity var(--av-dur-base);
+}
+
+.open:has(ol [aria-current]) > .fold::after {
+  opacity: 1;
+}
+
+.searching .fold::after {
+  opacity: 0 !important;
+}
+
+@media (pointer: coarse) {
+  .fold::after {
+    height: var(--av-tap-min);
+  }
+}
+
+.nothing {
+  padding: var(--av-space-2);
+  color: var(--av-text-muted);
+}
+
+.side footer {
+  display: grid;
+  gap: var(--av-space-2);
+}
+
+.side footer > span {
+  color: var(--av-text-muted);
+  font: var(--av-font-size-xs) var(--av-font-ui);
+}
+
+.skip {
+  position: fixed;
+  z-index: 3;
+  top: var(--av-space-2);
+  left: var(--av-space-2);
+}
+
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+
+@media (width >= 64rem) {
+  body {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+
+  main {
+    padding-left: 0;
+  }
+
+  .side {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+  }
+
+  .bar,
+  .only-narrow,
+  :root:not([data-folded]) .unfold {
+    display: none;
+  }
+
+  :root[data-folded] {
+    & body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    & main {
+      padding-left: var(--av-space-2);
+    }
+
+    & .side {
+      display: none;
+    }
+  }
+
+  .unfold {
+    position: fixed;
+    z-index: 2;
+    top: var(--av-space-6);
+    left: var(--av-space-6);
+  }
+
+  /* The old page and the new one fade through each other, and the menu slips out to the side. */
+  :root[data-folding] .side {
+    view-transition-name: side;
+  }
+
+  :root[data-folding]::view-transition-group(*),
+  :root[data-folding]::view-transition-old(*),
+  :root[data-folding]::view-transition-new(*) {
+    animation-duration: var(--av-dur-base);
+  }
+
+  :root[data-folding]::view-transition-old(side) {
+    animation-name: side-away;
+  }
+
+  :root[data-folding]::view-transition-new(side) {
+    animation-name: side-back;
+  }
+}
+
+@keyframes side-away {
+  to {
+    opacity: 0;
+    translate: -2rem 0;
+  }
+}
+
+@keyframes side-back {
+  from {
+    opacity: 0;
+    translate: -2rem 0;
+  }
+}
+
+@media (width < 64rem) {
+  :root {
+    scroll-padding-top: 4.25rem;
+  }
+
+  .only-wide,
+  .unfold {
+    display: none !important;
+  }
+
+  .bar {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--av-space-1) var(--av-space-2) var(--av-space-1) var(--av-space-4);
+  }
+
+  main {
+    padding-top: 0;
+  }
+
+  .side {
+    position: fixed;
+    z-index: 2;
+    inset: 0;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 calc(var(--av-rise) * -0.5);
+    transition: opacity var(--av-dur-base), translate var(--av-dur-base) var(--av-ease-out), visibility var(--av-dur-base);
+  }
+
+  /* Visible at once, or the button inside it could not take the focus yet. */
+  .side.open {
+    visibility: visible;
+    opacity: 1;
+    translate: none;
+    transition-duration: var(--av-dur-base), var(--av-dur-base), 0s;
+  }
+}

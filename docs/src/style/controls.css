@@ -1,0 +1,229 @@
+.choice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--av-border-control);
+  border-radius: var(--av-radius-md);
+  background: var(--av-surface);
+}
+
+.choice label {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  min-height: 2.25rem;
+  padding-inline: var(--av-space-3);
+  border-radius: 5px;
+  font: var(--av-font-weight-medium) var(--av-font-size-sm) / 1.1 var(--av-font-ui);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.choice label:has(:checked) {
+  background: var(--av-inverse-bg);
+  color: var(--av-inverse-text);
+}
+
+/* The real input lies over its label, so it is what people press, and what a screen reader finds. */
+.choice input,
+.letters input,
+.swatches input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+:is(.choice, .letters, .swatches) label:has(:focus-visible),
+.toggle:has(:focus-visible) {
+  outline: 2px solid var(--av-focus-ring);
+  outline-offset: 2px;
+}
+
+.toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--av-space-2);
+  min-height: 2.5rem;
+  padding-inline: var(--av-space-3) var(--av-space-4);
+  border: 1px solid var(--av-border-control);
+  border-radius: var(--av-radius-md);
+  background: var(--av-surface);
+  font: var(--av-font-weight-medium) var(--av-font-size-sm) / 1.1 var(--av-font-ui);
+  cursor: pointer;
+}
+
+.toggle input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.toggle svg {
+  width: 1rem;
+  padding: 1px;
+  border: 1px solid var(--av-border-control);
+  border-radius: 4px;
+  stroke-width: 2.5;
+}
+
+.toggle:not(:has(:checked)) path {
+  visibility: hidden;
+}
+
+.toggle:has(:checked) {
+  background: var(--av-highlight-bg);
+  color: var(--av-highlight-text);
+}
+
+.toggle:has(:checked) svg {
+  border-color: transparent;
+  background: var(--av-inverse-bg);
+  color: var(--av-inverse-text);
+}
+
+.slider {
+  display: grid;
+  flex: 1 1 14rem;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  font: var(--av-font-weight-medium) var(--av-font-size-sm) / 1.4 var(--av-font-ui);
+}
+
+.slider output {
+  color: var(--av-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.slider input {
+  grid-area: 2 / 1 / 3 / 3;
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.slider input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--av-border-control);
+}
+
+.slider input::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--av-border-control);
+}
+
+.slider input::-webkit-slider-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: calc(2px - 0.75rem);
+  border: 1px solid var(--av-action-border);
+  border-radius: 50%;
+  background: var(--av-action-sheen), var(--av-action-bg);
+  box-shadow: var(--av-shadow-action);
+  -webkit-appearance: none;
+}
+
+.slider input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--av-action-border);
+  border-radius: 50%;
+  background: var(--av-action-sheen), var(--av-action-bg);
+  box-shadow: var(--av-shadow-action);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: -5px;
+}
+
+.swatches p {
+  flex: 1 0 100%;
+  max-width: none;
+  padding-inline: 5px;
+  font: var(--av-font-weight-medium) var(--av-font-size-sm) / 1.6 var(--av-font-ui);
+}
+
+.swatches output {
+  margin-left: var(--av-space-1);
+  color: var(--av-text-muted);
+  font-weight: var(--av-font-weight-normal);
+}
+
+.swatches label {
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+}
+
+.swatches label::before {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid color-mix(in srgb, var(--av-text) 28%, transparent);
+  border-radius: 50%;
+  background: var(--c);
+  content: '';
+}
+
+.swatches label:has(:checked) {
+  box-shadow: inset 0 0 0 2px var(--av-text);
+}
+
+@media (width < 40rem) {
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    justify-items: center;
+    margin-inline: 0;
+  }
+
+  .swatches p {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding: 0;
+  }
+
+  .swatches label {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .choice label {
+    min-height: 2.5rem;
+  }
+
+  .toggle {
+    min-height: var(--av-tap-min);
+  }
+}
+
+/* The label and what it says afterwards share one place, so the button keeps its width. */
+.copy svg:last-of-type,
+.copied svg:first-of-type {
+  display: none;
+}
+
+.copied svg:last-of-type {
+  display: block;
+}

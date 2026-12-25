@@ -1,0 +1,186 @@
+/* A cover is one colour from edge to edge, with the logo rippling through it. */
+[data-look] {
+  --a: var(--cover-1);
+  --b: var(--cover-2);
+  --c: var(--cover-3);
+  --on: var(--av-text);
+}
+
+/* The logo's own colours, from logo/primary.svg. The only place they are used. */
+[data-look='logo'] {
+  --a: #733ce0;
+  --b: #8860eb;
+  --c: #ffffff;
+  --on: #ffffff;
+}
+
+[data-look='leaf'] {
+  --a: var(--cover-2);
+  --b: color-mix(in srgb, var(--cover-1), var(--cover-2));
+  --c: var(--cover-1);
+  --d: color-mix(in srgb, var(--cover-1) 70%, var(--av-text-accent));
+}
+
+[data-look='type'],
+[data-look='night'] {
+  --a: var(--av-inverse-bg);
+  --b: var(--cover-2);
+  --on: var(--av-inverse-text);
+}
+
+[data-look='night'] {
+  --b: var(--cover-1);
+}
+
+[data-look='paper'] {
+  --a: color-mix(in srgb, var(--cover-1), var(--cover-2));
+  --b: color-mix(in srgb, var(--cover-2), var(--cover-3) 70%);
+}
+
+[data-look='trail'] {
+  --a: var(--av-surface);
+  --b: var(--av-text-accent);
+}
+
+[data-look='rules'] {
+  --a: var(--cover-2);
+  --b: var(--cover-3);
+}
+
+[data-look='button'] {
+  --edge: color-mix(in srgb, var(--a) 78%, var(--av-text));
+}
+
+.cover {
+  --size: 27cqw;
+  --x: 68%;
+  --y: 40%;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  gap: var(--av-space-6) var(--av-space-12);
+  margin-top: clamp(4rem, 9vw, 8rem);
+  overflow: hidden;
+  container-type: inline-size;
+  min-height: min(82svh, 60rem);
+  padding: var(--gutter);
+  border-radius: 1.25rem;
+  color: var(--on);
+}
+
+#atas {
+  --size: min(27cqw, 33svh);
+  --y: 31%;
+  min-height: max(34rem, 100svh - var(--av-space-4));
+  margin-top: 0;
+}
+
+.cover h1,
+.cover h2 {
+  margin-left: -0.05em;
+  font-size: clamp(4rem, 13cqw, 14rem);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+}
+
+/* As wide as the cover, unless that would push it into the logo. */
+.cover h1 {
+  font-size: min(21cqw, 27svh);
+}
+
+[data-av-theme='tactile'] .cover h1 {
+  font-size: min(19cqw, 27svh);
+}
+
+.cover p {
+  max-width: 34ch;
+  font-size: var(--av-font-size-lg);
+  line-height: 1.35;
+}
+
+.cover .av-button {
+  justify-self: start;
+  margin-top: var(--av-space-4);
+}
+
+.rings {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rings svg {
+  position: absolute;
+  top: calc(var(--y) - var(--size) / 2);
+  left: calc(var(--x) - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  overflow: visible;
+}
+
+.rings .mark {
+  color: var(--on);
+}
+
+/* First the colour fills the cover, then one ring after another, then the words. */
+.cover:not([data-av-wait]) .rings svg {
+  animation: ring calc(var(--av-dur-slow) * 2) var(--av-ease-out) calc(var(--i) * var(--av-stagger) * 1.5) backwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cover[data-av-wait] .rings {
+    visibility: hidden;
+  }
+}
+
+@keyframes ring {
+  from {
+    scale: 0;
+  }
+}
+
+:is([data-look='paper'], [data-look='button']) .rings svg + svg {
+  filter: drop-shadow(0 0.5cqw 1cqw color-mix(in srgb, var(--av-text) 18%, transparent));
+}
+
+@media (width < 48rem) {
+  .cover {
+    --size: 42cqw;
+    --x: 54%;
+    --y: 34%;
+    min-height: 74svh;
+  }
+
+  .cover h2 {
+    font-size: min(18cqw, 9rem);
+  }
+
+  #atas {
+    --size: 42cqw;
+    min-height: calc(100svh - 4rem);
+  }
+}
+
+@media (width >= 48rem) {
+  #atas > div:last-child {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--av-space-8);
+  }
+
+  #atas .av-button {
+    flex: none;
+    margin: 0;
+  }
+}
+
+@media (width >= 80rem) {
+  .cover:not(#atas) {
+    grid-template-columns: auto minmax(0, 24rem);
+    align-items: end;
+    justify-content: space-between;
+  }
+}

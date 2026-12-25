@@ -1,0 +1,3 @@
+#meter .view > * {
+  width: min(100%, 26rem);
+}

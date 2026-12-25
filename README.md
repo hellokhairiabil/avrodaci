@@ -2,7 +2,9 @@
 
 Design system umum: token, komponen, dan aturan pakainya. Nggak terikat framework, jadi bisa dipakai di HTML polos, React, atau Stencil.
 
-**Status: 0.1.0-alpha.1.** Baru token, font, dan Button. Komponen lain dan situs docs menyusul. Nama token masih bisa berubah sampai 0.1.0.
+**Status: 0.1.0-alpha.2.** Nama token masih bisa berubah sampai 0.1.0.
+
+Paling enak dilihat di situs docs-nya: jalankan `npm install`, lalu `npm run docs`.
 
 ## Pakai
 
@@ -25,7 +27,31 @@ Copy `dist/tokens.css`, folder `fonts/`, dan komponen yang kamu butuhkan dari `s
 <button class="av-button av-button--outline">Batal</button>
 ```
 
-Varian, ukuran, dan keadaan lainnya ditulis di awal tiap file komponen.
+Yang sudah ada: Badge, Button, Card, Input (termasuk pencarian), Meter, Nav, Pagination, dan Tooltip. Varian, ukuran, dan keadaan lainnya ditulis di awal tiap file komponen.
+
+### Gerakan
+
+Ada dua: konten yang masuk waktu kelihatan di layar, dan tampilan baru yang tumbuh dari titik yang ditekan. Copy `src/motion.css` dan `src/motion.js`.
+
+```html
+<link rel="stylesheet" href="motion.css" />
+
+<h2 class="av-enter">Judul</h2>
+<p class="av-enter">Keterangan</p>
+
+<script type="module">
+  import { enter, grow } from './motion.js';
+
+  enter();
+
+  const button = document.querySelector('#tema');
+  button.addEventListener('click', event =>
+    grow(() => document.documentElement.setAttribute('data-av-theme', 'tactile'), event),
+  );
+</script>
+```
+
+Kalau JavaScript-nya gagal dimuat, isinya tetap muncul. Yang tertulis di halaman nggak pernah tersembunyi gara-gara animasi.
 
 Semua gayanya ada di dalam `@layer`, jadi CSS proyekmu yang di luar `@layer` selalu menang. Kalau tombolnya kelihatan polos, biasanya ada reset CSS yang ikut menang.
 
@@ -50,6 +76,9 @@ Kalau orangnya mematikan animasi di perangkatnya, semua token durasi otomatis ja
 | `tokens/semantic.json` | Semua token yang boleh dipakai: buat apa, kenapa, dan boleh di atas warna apa |
 | `tokens/primitive.json` | Warna mentah. Yang nggak ada di palet aslinya ditandai `derived`, lengkap dengan alasannya |
 | `src/components/` | Satu file CSS per komponen, tanpa JavaScript |
+| `src/motion.css`, `src/motion.js` | Dua gerakan tadi |
+| `logo/` | Logo AVRODACI, enam versi |
+| `docs/` | Situs docs. Isinya dibaca langsung dari folder lain di tabel ini |
 | `themes/` | Satu file per tema, isinya memasangkan peran ke warna |
 | `fonts/` | Mona Sans dan Archivo, dengan lisensinya |
 | `dist/` | Hasil build. Jangan diedit langsung |
@@ -66,9 +95,10 @@ Kalau ada token yang lupa diisi atau salah ketik, build berhenti dan menyebut te
 
 ```bash
 npm install
-npx playwright install chromium   # sekali saja, buat tes di browser
-npm run build                     # tokens/ dan themes/ jadi dist/
-npm test                          # atau npm run test:unit, tanpa browser
+npx playwright install chromium webkit   # sekali saja, buat tes di browser
+npm run docs                             # buka situs docs-nya
+npm run build                            # tokens/ dan themes/ jadi dist/
+npm test                                 # atau npm run test:unit, tanpa browser
 ```
 
 ## Lisensi font
