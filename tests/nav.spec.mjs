@@ -324,7 +324,9 @@ for (const [who, open] of [['people open', page => row(page, 'Katalog').click()]
   test(`when ${who} the group of the current page, that shows up together with its row, bar and all`, async ({ page }) => {
     await show(page, { current: '/hadiah', open: '', styles: slow });
     await open(page);
-    expect(await barred(page)).toEqual([]);
+    // Below the edge of what is open so far, there is nothing of it to be seen.
+    const [edge, { x }] = [await page.locator('details').evaluate(el => el.getBoundingClientRect().bottom), await row(page, 'Paket').boundingBox()];
+    expect(await column(page, x + 1, edge + 8, 100)).not.toContain(INK);
     const covered = () => page.locator('details').evaluate(el => el.getBoundingClientRect().bottom < el.lastElementChild.getBoundingClientRect().bottom - 18);
     expect(await covered()).toBe(true);
     await expect.poll(covered, { timeout: 9000 }).toBe(false);

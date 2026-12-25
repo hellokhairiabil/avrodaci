@@ -22,6 +22,7 @@
     --_show: none;
     --_seen: 0;
     --_tip-shift: var(--av-space-1);
+    --_arrow: 0.4375rem;
     /* Just enough for the arrow to stay clear of the focus ring. */
     --_gap: 0.625rem;
 
@@ -106,8 +107,8 @@
   /* The arrow: a square on its corner, with its middle on the edge of the tooltip. */
   .av-tip::after {
     bottom: calc(100% + var(--_gap) - var(--_tip-shift));
-    width: 0.4375rem;
-    height: 0.4375rem;
+    width: var(--_arrow);
+    height: var(--_arrow);
     border-radius: 1px;
     rotate: 45deg;
     translate: -50% 50%;
@@ -128,7 +129,7 @@
   }
 
   /* Tied to the button, but measured against the screen: it moves aside at the edges, and changes sides when there is no room. */
-  @supports (anchor-scope: --av-tip) {
+  @supports (anchor-scope: --av-tip) and (margin: anchor-size(height)) {
     .av-tip {
       anchor-name: --av-tip;
       anchor-scope: --av-tip, --av-tooltip;
@@ -138,27 +139,35 @@
     .av-tip::after {
       position: fixed;
       inset: auto;
+      translate: none;
       position-anchor: --av-tip;
+      position-area: top;
+      position-try-fallbacks: flip-block;
     }
 
     .av-tooltip {
       width: auto;
       margin-inline: var(--av-space-2);
-      translate: none;
       anchor-name: --av-tooltip;
-      position-area: top;
-      position-try-fallbacks: flip-block;
     }
 
-    .av-tooltip--bottom {
+    /* The arrow only asks the tooltip how tall it is. With that in its margins it takes up the same room, so the two change sides
+       together. Where the tooltip is would be the shorter way, but on a scrolled page Safari gets that wrong (webkit.org/b/328291). */
+    .av-tip::after {
+      margin-block: calc(var(--av-space-2) + var(--_tip-shift) + anchor-size(--av-tooltip height) - var(--_arrow) / 2)
+        calc(var(--_gap) - var(--_tip-shift) - var(--_arrow) / 2);
+      /* Never past a corner of the tooltip. */
+      margin-inline: var(--av-space-4);
+    }
+
+    .av-tooltip--bottom,
+    .av-tip:where(:has(> .av-tooltip--bottom))::after {
       position-area: bottom;
     }
 
-    /* On the edge that faces the button, whichever that is, and above the middle of the button, but never past a corner. */
-    .av-tip::after {
-      top: clamp(anchor(--av-tooltip top), anchor(center), anchor(--av-tooltip bottom));
-      left: clamp(anchor(--av-tooltip left) + var(--av-space-3), anchor(center), anchor(--av-tooltip right) - var(--av-space-3));
-      translate: -50% -50%;
+    .av-tip:where(:has(> .av-tooltip--bottom))::after {
+      margin-block: calc(var(--_gap) - var(--_tip-shift) - var(--_arrow) / 2)
+        calc(var(--av-space-2) + var(--_tip-shift) + anchor-size(--av-tooltip height) - var(--_arrow) / 2);
     }
   }
 }
