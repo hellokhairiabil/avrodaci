@@ -1,7 +1,7 @@
 import { version } from '../../package.json';
 import { enter } from '../../src/motion.js';
 import { chapters, type Section } from './chapters';
-import { copyButton, files, startCopying } from './copy';
+import { copyButton, downloadButton, files, startCopying } from './copy';
 import { replay } from './motion';
 import { nav, startNav } from './nav';
 import { comma, each, find, icon, markSymbol } from './page';
@@ -43,9 +43,9 @@ document.body.insertAdjacentHTML(
       { heading: 'h1', withMark: true, extra: copyButton('tokens.css', 'Copy tokens.css', 'av-button--outline av-button--lg') },
     )}
     <section class="part" id="quick-start">
-      <header><h2 class="av-enter">Quick start</h2><p class="av-enter">File CSS biasa, tanpa framework. Cara pasangnya ada di <a href="https://github.com/hellokhairiabil/avrodaci#pakai">README</a>.</p></header>
-      <ul class="kit">${each(KIT, ([name, use]) => `<li class="av-enter"><b>${name}</b><p>${use}</p><small>${comma(new Blob([files[name]]).size / 1024, 1)} KB</small>${copyButton(name)}</li>`)}
-        <li class="av-enter"><b>Components</b><p>Satu file CSS per component. Copy langsung di section-nya.</p><small>${chapters.find(({ id }) => id === 'components')!.sections.length} components</small><a class="av-button av-button--outline av-button--sm" href="#components">View</a></li></ul>
+      <header><h2 class="av-enter">Quick start</h2><p class="av-enter">File CSS biasa, tanpa framework. Cara pasangnya ada di <a href="https://github.com/hellokhairiabil/avrodaci#quick-start">README</a>.</p></header>
+      <ul class="kit">${each(KIT, ([name, use]) => `<li class="av-enter"><b>${name}</b><p>${use}</p><small>${comma(new Blob([files[name]]).size / 1024, 1)} KB</small><div>${copyButton(name)}${downloadButton(name)}</div></li>`)}
+        <li class="av-enter"><b>Components</b><p>Satu file CSS per component. Copy langsung di section-nya.</p><small>${chapters.find(({ id }) => id === 'components')!.sections.length} components</small><div><a class="av-button av-button--outline av-button--sm" href="#components">View</a></div></li></ul>
     </section>
     <section class="part" id="contents">
       <header><h2 class="av-enter">Contents</h2></header>

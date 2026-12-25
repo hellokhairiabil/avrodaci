@@ -96,6 +96,7 @@
 .kit li {
   display: grid;
   grid-template-columns: 1fr auto;
+  align-content: center;
   align-items: center;
   gap: 0 var(--av-space-4);
   padding: var(--av-space-4);
@@ -120,9 +121,10 @@
   grid-column: 1;
 }
 
-.kit .av-button {
+.kit div {
+  display: flex;
   grid-area: 1 / 2 / 4 / 3;
-  color: var(--av-text);
+  gap: var(--av-space-2);
 }
 
 /* Contents: the whole row moves, line and all. */
@@ -178,12 +180,14 @@
 
 /* Two next to each other on a phone leave no room for the word on the button. */
 @media (width < 40rem) {
-  .logos .copy {
+  .logos .copy,
+  .kit .download {
     width: 2.25rem;
     padding: 0;
   }
 
-  .logos .copy span {
+  .logos .copy span,
+  .kit .download span {
     display: none;
   }
 }

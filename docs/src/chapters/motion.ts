@@ -23,7 +23,7 @@ export const motion: Chapter = {
     {
       id: 'enter',
       title: 'Enter',
-      note: 'Fade in sambil naik 28px, dari kiri ke kanan. Mulainya waktu konten sampai seperempat layar dari bawah, sekali aja.',
+      note: 'Fade in sambil naik 28px, dari kiri ke kanan. Mulainya begitu konten naik sedikit dari bawah layar, sekali aja.',
       words: 'av-enter animasi reveal scroll stagger rise masuk',
       body: `<div class="stage enter-demo av-enter-group"><div class="view">${each([...'1234'], () => '<div class="card av-enter"><i></i><i></i><i></i></div>')}</div>
           <div class="tools">${again}${toggle('still', 'Reduced motion')}</div></div>

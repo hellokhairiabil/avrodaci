@@ -31,7 +31,7 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
 /** Down the whole page, until everything has had its turn. In steps small enough for every part to pass the line where it starts. */
 const scrollThrough = async page => {
   await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.6) {
+    for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.8) {
       scrollTo({ top: y, behavior: 'instant' });
       await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
     }
@@ -212,6 +212,15 @@ test('the copy buttons copy the real files, and whatever the code shows right no
   expect(await clipboard(page)).toBe(readFileSync('logo/app-icon.svg', 'utf8'));
   await page.getByRole('button', { name: 'Copy jade, #4fc098' }).click();
   expect(await clipboard(page)).toBe('#4fc098');
+});
+
+test('the same files can be saved, under their own names', async ({ page }) => {
+  await open(page, 'quick-start');
+  for (const [name, file] of [['tokens.css', 'dist/tokens.css'], ['tokens.json', 'dist/tokens.json'], ['motion.css', 'src/motion.css'], ['motion.js', 'src/motion.js']]) {
+    const [saved] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: `Download ${name}` }).click()]);
+    expect(saved.suggestedFilename()).toBe(name);
+    expect(readFileSync(await saved.path(), 'utf8'), name).toBe(readFileSync(file, 'utf8'));
+  }
 });
 
 test('the copied button works on an empty page', async ({ page, context, browserName }) => {
