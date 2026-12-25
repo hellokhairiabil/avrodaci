@@ -101,7 +101,7 @@
     --_edge: transparent;
     --_text: var(--av-disabled-text);
     --_hint: var(--av-disabled-text);
-    /* Safari makes this text paler by itself, in two ways. */
+    /* iPhones make this text paler by themselves. */
     opacity: 1;
     -webkit-text-fill-color: var(--_text);
     cursor: not-allowed;
@@ -200,7 +200,7 @@
     }
   }
 
-  /* Safari keeps an empty place for an icon of its own. */
+  /* Safari on a Mac keeps an empty place for an icon of its own. */
   .av-search > .av-input::-webkit-search-decoration {
     appearance: none;
   }
@@ -210,28 +210,34 @@
     .av-search > .av-input::-webkit-search-cancel-button {
       --_cross: var(--av-text-muted);
       --_stroke: transparent calc(50% - 1px), var(--_cross) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 1px);
-      --_reach: 0px;
 
-      box-sizing: content-box;
+      align-self: center;
       width: 1.5rem;
       height: 1.5rem;
       margin: 0;
       margin-inline-start: var(--av-space-1);
-      border: var(--_reach) solid transparent;
-      border-radius: calc(var(--av-radius-sm) + var(--_reach));
+      border-radius: var(--av-radius-sm);
       background: linear-gradient(45deg, var(--_stroke)), linear-gradient(-45deg, var(--_stroke));
       background-position: center;
       background-size: 0.5rem 0.5rem;
       background-repeat: no-repeat;
-      background-clip: padding-box;
+      /* Safari would cut the shape of its own icon out of this one. */
+      mask: none;
+      /* On its own Chrome only shows it while the field is hovered or focused, and Safari shows it paler. */
+      opacity: 1;
+      pointer-events: auto;
       cursor: pointer;
       appearance: none;
     }
 
-    /* Browsers only show it while the field is hovered or focused. This one is there as long as there is something to clear. */
-    .av-search > .av-input:enabled:read-write::-webkit-search-cancel-button {
-      opacity: 1;
-      pointer-events: auto;
+    /* Nothing to press here, but Safari would show it all the same. */
+    .av-search > .av-input:is(:disabled, [readonly])::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    .av-search > .av-input::-webkit-search-cancel-button:active {
+      --_cross: var(--av-text);
+      translate: 0 1px;
     }
 
     @media (hover: hover) {
@@ -239,17 +245,18 @@
         --_cross: var(--av-text);
         background-color: var(--av-surface-hover);
       }
+
+      /* Safari never paints a shadow on this button. There it only sinks. */
+      .av-search > .av-input::-webkit-search-cancel-button:active {
+        box-shadow: var(--av-shadow-press);
+      }
     }
 
-    .av-search > .av-input::-webkit-search-cancel-button:active {
-      --_cross: var(--av-text);
-      background-color: var(--av-surface-hover);
-      box-shadow: var(--av-shadow-press);
-    }
-
+    /* Exactly as tall as the room between the edges. In Safari anything more would make the field taller. */
     @media (pointer: coarse) {
       .av-search > .av-input::-webkit-search-cancel-button {
-        --_reach: calc((var(--av-tap-min) - 1.5rem) / 2);
+        width: var(--av-tap-min);
+        height: calc(var(--av-tap-min) + 2px - 2 * var(--_line));
         margin-inline-end: calc(var(--_line) - var(--_end));
       }
     }
