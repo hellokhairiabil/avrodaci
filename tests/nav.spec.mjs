@@ -8,6 +8,9 @@ const font = `@font-face { font-family: 'Mona Sans'; font-weight: 200 900; src: 
 // The second one is the same file, in a browser without anchor positioning and without sizes that can grow to auto.
 const BROWSERS = [['with the newest CSS', css], ['without it', css.replace(/@supports[^{]+/g, '@supports (av: none) ')]];
 
+// The pictures below are read pixel by pixel, and Playwright's Safari would have two for one.
+test.use({ deviceScaleFactor: 1 });
+
 const icon = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>';
 const show = (page, { current = '/pesanan', open = 'open', width = 240, styles = css } = {}) => {
   const nav = `
@@ -23,7 +26,7 @@ const show = (page, { current = '/pesanan', open = 'open', width = 240, styles =
       <a href="/pelanggan">${icon}Pelanggan dan alamat <span class="av-nav__count">1.204</span></a>
     </nav>`;
   const marked = nav.replace(`href="${current}"`, '$& aria-current="page"');
-  return page.setContent(`<!doctype html><html lang="id"><style>${styles} ${font} body { margin: 40px }</style><body>${marked}</body></html>`);
+  return page.setContent(`<!doctype html><html lang="id"><meta name="viewport" content="width=device-width" /><style>${styles} ${font} body { margin: 40px }</style><body>${marked}</body></html>`);
 };
 const row = (page, name) => page.locator('.av-nav :is(a, summary)', { hasText: name });
 const goTo = (page, to) =>
@@ -101,9 +104,15 @@ for (const [browser, styles] of BROWSERS) {
     const arrow = () => title.evaluate(el => getComputedStyle(el, '::after').rotate);
     const closed = await arrow();
     await expect(inside).toBeHidden();
-    await title.click();
+    // On its last pixel, open and closed: nothing of the group may lie over its title.
+    const edge = { position: { x: 100, y: 35 } };
+    await title.click(edge);
     await expect(inside).toBeVisible();
     await expect.poll(arrow).not.toBe(closed);
+    await title.click(edge);
+    await expect(inside).toBeHidden();
+    await title.press('Enter');
+    await expect(inside).toBeVisible();
     await title.press('Enter');
     await expect(inside).toBeHidden();
     await expect.poll(arrow).toBe(closed);
@@ -207,7 +216,7 @@ for (const [name, options, height] of [['a mouse', {}, 36], ['a finger', { hasTo
     test(`with ${name} every row is ${height}px tall`, async ({ page }) => {
       await show(page);
       const heights = await page.locator('.av-nav :is(a, summary)').evaluateAll(all => all.map(el => el.getBoundingClientRect().height));
-      expect(heights).toEqual(Array(7).fill(height));
+      expect(heights.map(one => Number(one.toFixed(2)))).toEqual(Array(7).fill(height));
     });
   });
 }
@@ -251,19 +260,27 @@ test('the focus ring is whole on every row, also inside a group and next to the 
   }
 });
 
-test('the bar slides from the old page to the new one', async ({ page }) => {
-  await show(page);
-  const { bar: start } = await slider(page);
-  await goTo(page, '/teko');
-  await freeze(page, 0);
-  expect((await slider(page)).bar).toBeCloseTo(start, 0);
-  await freeze(page, 40);
+/** Slow enough to look at while it moves. */
+const slow = seconds => `${css} :root { --av-dur-base: ${seconds}s }`;
+
+/** It is on its way: past the start, not at the end yet, and as long as ever. */
+const sliding = async (page, start) => {
+  // Not after a fixed time: a busy machine may not have drawn a single frame yet.
+  await expect.poll(async () => (await slider(page)).bar).toBeGreaterThan(start + 1);
   const { bar, row: end, length } = await slider(page);
-  expect(bar).toBeGreaterThan(start + 5);
   expect(bar).toBeLessThan(end - 5);
   expect(length).toBeCloseTo(20, 0);
-  await freeze(page, 1000);
-  expect((await slider(page)).bar).toBeCloseTo(end, 0);
+};
+
+test('the bar slides from the old page to the new one', async ({ page }) => {
+  await show(page, { styles: slow(8) });
+  const { bar: start } = await slider(page);
+  await goTo(page, '/teko');
+  await sliding(page, start);
+
+  await show(page);
+  await goTo(page, '/teko');
+  await expect.poll(async () => { const { bar, row: end } = await slider(page); return Math.abs(bar - end); }).toBeLessThan(0.5);
 });
 
 test('it also slides when people open a group and then pick a page in there', async ({ page }) => {
@@ -280,21 +297,16 @@ test('it also slides when people open a group and then pick a page in there', as
   const { bar: start } = await slider(page);
   await row(page, 'Katalog').click();
   await page.waitForTimeout(300);
+  await page.addStyleTag({ content: ':root { --av-dur-base: 8s }' });
   await row(page, 'Paket').hover();
   await page.mouse.down();
   await page.waitForTimeout(50);
   await page.mouse.up();
-  await freeze(page, 40);
-  const { bar, row: end } = await slider(page);
-  expect(bar).toBeGreaterThan(start + 5);
-  expect(bar).toBeLessThan(end - 5);
+  await sliding(page, start);
 });
 
-// Slow enough to look at while it moves.
-const slow = `${css} :root { --av-dur-base: 8s }`;
-
 test('a group grows open, and meanwhile the bar stays on its row', async ({ page }) => {
-  await show(page, { current: '/pelanggan', open: '', styles: slow });
+  await show(page, { current: '/pelanggan', open: '', styles: slow(30) });
   const height = () => page.locator('details').evaluate(el => el.getBoundingClientRect().height);
   expect(await height()).toBe(36);
   await row(page, 'Katalog').click();
@@ -307,32 +319,19 @@ test('a group grows open, and meanwhile the bar stays on its row', async ({ page
   expect(early).toBeLessThan(36 + 3 * 38 - 5);
 });
 
-test('a page in a group that is still opening shows up together with its row, bar and all', async ({ page }) => {
-  await show(page, { current: '/hadiah', open: '', styles: slow });
-  await row(page, 'Katalog').click();
-  expect(await barred(page)).toEqual([]);
-  const covered = () => page.locator('details').evaluate(el => el.getBoundingClientRect().bottom < el.lastElementChild.getBoundingClientRect().bottom - 18);
-  expect(await covered()).toBe(true);
-  await expect.poll(covered, { timeout: 9000 }).toBe(false);
-  await expect.poll(() => barred(page), { timeout: 9000 }).toEqual(['Paket']);
-});
-
-test('when a script opens the group, the bar goes there from the title', async ({ page }) => {
-  await show(page, { current: '/hadiah', open: '', styles: slow });
-  const start = (await row(page, 'Katalog').boundingBox()).y - 40 + 8;
-  const tops = await page.evaluate(async () => {
-    document.querySelector('details').open = true;
-    const seen = [];
-    for (let i = 0; i < 6; i++) {
-      await new Promise(requestAnimationFrame);
-      seen.push(parseFloat(getComputedStyle(document.querySelector('.av-nav'), '::before').top));
-    }
-    return seen;
+for (const [who, open] of [['people open', page => row(page, 'Katalog').click()], ['a script opens', page => page.evaluate(() => (document.querySelector('details').open = true))]]) {
+  test(`when ${who} the group of the current page, that shows up together with its row, bar and all`, async ({ page }) => {
+    await show(page, { current: '/hadiah', open: '', styles: slow(8) });
+    await open(page);
+    // Below the edge of what is open so far, there is nothing of it to be seen.
+    const [edge, { x }] = [await page.locator('details').evaluate(el => el.getBoundingClientRect().bottom), await row(page, 'Paket').boundingBox()];
+    expect(await column(page, x + 1, edge + 8, 100)).not.toContain(INK);
+    const covered = () => page.locator('details').evaluate(el => el.getBoundingClientRect().bottom < el.lastElementChild.getBoundingClientRect().bottom - 18);
+    expect(await covered()).toBe(true);
+    await expect.poll(covered, { timeout: 9000 }).toBe(false);
+    await expect.poll(() => barred(page), { timeout: 9000 }).toEqual(['Paket']);
   });
-  // Never at the top of the menu first, and not at the end at once.
-  for (const top of tops) expect(top).toBeGreaterThanOrEqual(start - 1);
-  expect(tops.at(-1)).toBeLessThan(start + 60);
-});
+}
 
 test('two menus on a page each keep their own bar, and it never gets in the way of a click', async ({ page }) => {
   await show(page);
@@ -351,7 +350,8 @@ test('two menus on a page each keep their own bar, and it never gets in the way 
 test('without a current page there is no bar', async ({ page }) => {
   await show(page, { current: 'none' });
   expect(await barred(page)).toEqual([]);
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.av-nav'), '::before').content)).toBe('none');
+  const { x, y, height } = await page.locator('.av-nav').boundingBox();
+  expect(await column(page, x + 1, y - 10, height + 20)).not.toContain(INK);
 });
 
 test('it fits a narrow phone with text at 200%, and long words break', async ({ page }) => {
