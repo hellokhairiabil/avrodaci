@@ -3,8 +3,9 @@ import { expect, test } from '@playwright/test';
 
 const css = ['dist/tokens.css', 'src/components/input.css'].map(file => readFileSync(file, 'utf8')).join('\n');
 
+// Without the viewport line, a phone lays the page out for a screen of 980px, and WebKit then taps next to everything.
 const show = (page, body, theme = 'matcha') =>
-  page.setContent(`<!doctype html><html lang="id" data-av-theme="${theme}"><style>${css}</style><body style="padding: 60px; background: var(--av-canvas)">${body}</body></html>`);
+  page.setContent(`<!doctype html><html lang="id" data-av-theme="${theme}"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style><body style="padding: 60px; background: var(--av-canvas)">${body}</body></html>`);
 const style = (locator, property, pseudo) => locator.evaluate((el, [p, ps]) => getComputedStyle(el, ps)[p], [property, pseudo]);
 const token = (page, name) =>
   page.evaluate(n => {
@@ -15,9 +16,10 @@ const token = (page, name) =>
     return color;
   }, name);
 
-/** What people really see of an element: its size, and the colour at any point. */
+/** What people really see of an element: its size, and the colour at any point. Safari takes its pictures at twice the size. */
 const picture = async (page, locator) => {
   const png = (await locator.screenshot()).toString('base64');
+  const scale = await page.evaluate(() => devicePixelRatio);
   const { width, height, data } = await page.evaluate(async source => {
     const image = new Image();
     image.src = `data:image/png;base64,${source}`;
@@ -27,7 +29,11 @@ const picture = async (page, locator) => {
     context.drawImage(image, 0, 0);
     return { width: w, height: h, data: [...context.getImageData(0, 0, w, h).data] };
   }, png);
-  return { width, height, at: (x, y) => `rgb(${data.slice((y * width + x) * 4, (y * width + x) * 4 + 3).join(', ')})` };
+  const at = (x, y) => {
+    const first = (Math.floor(y * scale) * width + Math.floor(x * scale)) * 4;
+    return `rgb(${data.slice(first, first + 3).join(', ')})`;
+  };
+  return { width: width / scale, height: height / scale, at };
 };
 const painted = async (page, locator, [x, y]) => (await picture(page, locator)).at(x, y);
 const brightness = colour => colour.match(/\d+/g).slice(0, 3).reduce((sum, part) => sum + Number(part), 0);
@@ -100,7 +106,8 @@ test('a wrong field shows it in three ways, and nothing moves', async ({ page })
   const [input, note, below] = [page.getByLabel('Email'), page.locator('.av-field__note'), page.locator('#below')];
   const places = async () => {
     const box = await input.boundingBox();
-    const inside = { x: box.x + 4, y: box.y + 4, width: box.width - 8, height: box.height - 8 };
+    // Without the round corners, because a thicker edge may show there.
+    const inside = { x: box.x + 8, y: box.y + 8, width: box.width - 16, height: box.height - 16 };
     return { box, below: await below.boundingBox(), text: (await page.screenshot({ clip: inside })).toString('base64') };
   };
   const before = await places();
@@ -161,7 +168,8 @@ test('the placeholder is readable, also in a disabled field', async ({ page }) =
   expect(await style(page.locator('svg'), 'color')).toBe('rgb(1, 2, 3)');
 });
 
-test('Chrome cannot turn a field that it filled in blue', async ({ page }) => {
+test('Chrome cannot turn a field that it filled in blue', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chrome can be told to treat a field as filled in by the browser.');
   await show(page, field('value="sari@kedaiteh.example"'));
   const input = page.getByLabel('Email');
   const cdp = await page.context().newCDPSession(page);
@@ -197,7 +205,10 @@ test.describe('on a touch screen', () => {
       const input = page.locator('.av-input');
       for (const root of ['100%', '62.5%']) {
         await page.evaluate(size => (document.documentElement.style.fontSize = size), root);
-        expect((await input.boundingBox()).height).toBeGreaterThanOrEqual(44);
+        const { height } = await input.boundingBox();
+        expect(height).toBeGreaterThanOrEqual(44);
+        // What is in it may not blow it up either. Safari did that with the clear button of a search.
+        if (kind !== 'textarea') expect(height).toBeLessThanOrEqual(46);
         expect(parseFloat(await style(input, 'fontSize'))).toBeGreaterThanOrEqual(16);
       }
     });
@@ -224,6 +235,10 @@ test.describe('on a touch screen', () => {
     await input.fill('melati');
     await page.touchscreen.tap(middle[0] - 30, middle[1]);
     await expect(input).toHaveValue('melati');
+
+    // A thicker edge leaves less room for the button, and Safari would make the field taller instead.
+    await input.evaluate(el => el.setAttribute('aria-invalid', 'true'));
+    expect((await input.boundingBox()).height).toBe(height);
   });
 
   test('there is no hint about a key that a phone does not have', async ({ page }) => {
@@ -286,8 +301,13 @@ test('the clear button is ours, shows as soon as there is text, and empties the 
   await page.mouse.move(x + cross[0], y + cross[1]);
   expect(await painted(page, input, cross)).toBe(await token(page, 'text'));
 
+  // Pressed, it sinks by a pixel, like every button. Safari paints no shadow on it, so a shadow would be the wrong thing to look for.
+  const top = [cross[0], cross[1] - 12];
+  expect(await painted(page, input, top)).toBe(await token(page, 'surface-hover'));
   await input.evaluate(el => el.addEventListener('input', () => (el.dataset.heard = el.value || 'empty')));
-  await page.mouse.click(x + cross[0], y + cross[1]);
+  await page.mouse.down();
+  expect(await painted(page, input, top)).toBe(await token(page, 'surface'));
+  await page.mouse.up();
   await expect(input).toHaveValue('');
   await expect(input).toHaveAttribute('data-heard', 'empty');
   await expect(input).toBeFocused();
