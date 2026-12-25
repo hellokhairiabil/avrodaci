@@ -238,11 +238,35 @@
       "why": "Dipisah dari dur, karena ini berputar terus, bukan sekali jalan.",
       "value": "800ms"
     },
+    "dur-slow": {
+      "type": "duration",
+      "use": "Konten yang masuk ke layar, dan warna yang tumbuh.",
+      "why": "Boleh lebih dari 300ms, karena nggak ada yang ditunggu: isinya sudah kebaca sebelum gerakannya selesai.",
+      "value": "600ms"
+    },
+    "stagger": {
+      "type": "duration",
+      "use": "Jeda antar elemen yang masuk bareng.",
+      "why": "Cukup buat kelihatan berurutan. Kalau lebih lama, yang terakhir terasa telat.",
+      "value": "60ms"
+    },
+    "rise": {
+      "type": "size",
+      "use": "Jarak naik waktu konten masuk.",
+      "why": "Cukup jauh buat kelihatan, cukup dekat supaya nggak terasa melompat.",
+      "value": "28px"
+    },
     "ease": {
       "type": "easing",
       "use": "Semua transisi yang bergerak atau berubah ukuran.",
       "why": "Mulai cepat, selesai halus, jadi responsnya terasa sejak awal.",
       "values": { "out": "cubic-bezier(0.22, 1, 0.36, 1)" }
+    },
+    "ease-grow": {
+      "type": "easing",
+      "use": "Warna baru yang tumbuh sampai memenuhi layar.",
+      "why": "Dengan ease-out, layarnya sudah penuh sebelum mata sempat lihat dari mana asalnya.",
+      "value": "cubic-bezier(0.4, 0, 0.2, 1)"
     }
   }
 }

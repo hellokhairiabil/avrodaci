@@ -1,0 +1,60 @@
+/*
+  Dua gerakan. Fungsinya, enter() dan grow(), ada di motion.js.
+
+  1. Masuk: naik sedikit sambil muncul.
+
+       <h2 class="av-enter">Judul</h2>
+
+     Tanpa JavaScript, semuanya masuk waktu halaman dibuka. Dengan enter(), tiap bagian nunggu sampai kelihatan di layar.
+
+     Urutan    Yang masuk bareng waktu halaman digeser diurutkan sendiri. Buat yang kelihatan sejak halaman dibuka,
+               tulis angkanya: style="--av-order: 1".
+     Kelompok  av-enter-group di pembungkusnya. Semua .av-enter di dalamnya mulai bareng. Selama nunggu, pembungkusnya
+               punya atribut data-av-wait, jadi gerakan buatan sendiri bisa ikut nunggu.
+
+  2. Tumbuh: tampilan baru melebar dari titik yang ditekan, buat ganti tema. Dipanggil lewat grow().
+*/
+@layer av.components {
+  /* Paper gets everything at once, and nothing halfway. */
+  @media screen {
+    /* Only the start is written down. It ends as whatever the element looks like by itself. */
+    .av-enter {
+      animation: av-enter var(--av-dur-slow) var(--av-ease-out) calc(var(--av-order, 0) * var(--av-stagger)) backwards;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .av-enter[data-av-wait],
+    [data-av-wait] .av-enter {
+      opacity: 0 !important;
+      animation: none;
+    }
+  }
+
+  @keyframes av-enter {
+    from {
+      opacity: 0;
+      translate: 0 var(--av-rise);
+    }
+  }
+
+  :root[data-av-grow]::view-transition-group(root),
+  :root[data-av-grow]::view-transition-old(root) {
+    animation: none;
+  }
+
+  :root[data-av-grow]::view-transition-new(root) {
+    animation: av-grow var(--av-dur-slow) var(--av-ease-grow);
+    mix-blend-mode: normal;
+  }
+
+  /* 142% reaches the far corner, wherever it starts. */
+  @keyframes av-grow {
+    from {
+      clip-path: circle(0 at var(--av-x, 50%) var(--av-y, 50%));
+    }
+    to {
+      clip-path: circle(142% at var(--av-x, 50%) var(--av-y, 50%));
+    }
+  }
+}
