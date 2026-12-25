@@ -9,14 +9,10 @@
 }
 
 /* Only for the demo: it stays open, so people can see what the controls do. */
-#tooltip .held .av-tip {
-  --_show: block;
-  --_seen: 1;
-  --_tip-shift: 0px;
-}
-
 #tooltip .held .av-tooltip,
 #tooltip .held .av-tip::after {
+  display: block;
+  opacity: 1;
   animation: none;
 }
 

@@ -100,7 +100,7 @@
   }
 
   .av-nav__group::details-content {
-    background: linear-gradient(var(--av-border), var(--av-border)) calc(var(--av-space-3) + 0.5em) 0 / 1px 100% no-repeat content-box;
+    background: linear-gradient(var(--av-border), var(--av-border)) calc(var(--av-space-3) + 0.5em) 0 / 1px 100% no-repeat;
   }
 
   @media (hover: hover) {
@@ -151,35 +151,23 @@
     pointer-events: none;
   }
 
-  /* One bar for the whole menu, that slides to whichever row has the mark. */
+  /* One bar for the whole menu, that slides to whichever row has the mark. When a group opens, the rows below it move bit by bit,
+     and this bar would run after its own row. So as long as people are at the title of a group, every row draws its own again. */
   @supports (anchor-scope: --av-nav-now) {
-    .av-nav {
+    .av-nav:has([aria-current='page']):not(:has(summary:is(:hover, :focus))) {
       --_own-bar: hidden;
 
       anchor-scope: --av-nav-now;
-    }
 
-    /* Without a current page it has nothing to hold on to, and no height. The name stands apart, because Safari does not slide a bar
-       that has it inside anchor(). */
-    .av-nav::before {
-      position-anchor: --av-nav-now;
-      top: calc(anchor(top) + var(--av-space-2));
-      bottom: calc(anchor(bottom) + var(--av-space-2));
-      left: anchor(left);
-      transition-property: top, bottom, left;
-      transition-duration: var(--av-dur-base);
-      transition-timing-function: var(--av-ease-out);
-      content: '';
-    }
-
-    /* When a group opens, the rows below it move bit by bit, and this bar would run after its own row. So as long as people are
-       at the title of a group, every row draws its own again. It has to be the only :has() on the menu itself: Safari does not
-       slide the bar when such a rule has something to do with the change (webkit.org/b/332060). */
-    .av-nav:has(summary:is(:hover, :focus)) {
-      --_own-bar: visible;
-
+      /* At 100% from both sides nothing is left of it. That is for a page inside a group that the browser has not drawn yet. */
       &::before {
-        content: none;
+        top: calc(anchor(--av-nav-now top, 100%) + var(--av-space-2));
+        bottom: calc(anchor(--av-nav-now bottom, 100%) + var(--av-space-2));
+        left: anchor(--av-nav-now left, 0%);
+        transition-property: top, bottom, left;
+        transition-duration: var(--av-dur-base);
+        transition-timing-function: var(--av-ease-out);
+        content: '';
       }
     }
   }
@@ -192,15 +180,14 @@
       &::details-content {
         display: flow-root;
         height: 0;
-        overflow-y: clip;
+        overflow: clip;
+        /* Room for the focus ring. */
+        overflow-clip-margin: 4px;
         transition: height var(--av-dur-base) var(--av-ease-out), content-visibility var(--av-dur-base) allow-discrete;
       }
 
-      /* 4px more at the top and the bottom for the focus ring, that the margins take away again. Safari has no overflow-clip-margin. */
       &[open]::details-content {
         height: auto;
-        padding-block: 4px;
-        margin-block: -4px;
       }
     }
   }
