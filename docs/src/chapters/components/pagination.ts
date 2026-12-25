@@ -37,7 +37,7 @@ export const section: Section = {
     ${code('', 'Pagination', 'pagination.css')}
     ${guide(
       'Isinya panjang dan orang perlu balik ke tempat yang sama, misalnya list resep atau order history. Tiap halaman punya URL sendiri.',
-      'Isinya cukup satu halaman, atau urutannya nggak penting. Buat itu, satu button Load more lebih simpel.',
+      'Isinya cukup satu halaman. Kalau panjang tapi urutannya nggak penting, satu button Load more lebih simpel.',
       'Orang menekan Next sambil lihat isinya, bukan button-nya. Kalau button-nya geser, klik kedua bisa kena yang lain.',
     )}`,
   start(root) {

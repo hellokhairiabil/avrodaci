@@ -29,10 +29,12 @@ const part = ({ id, title, note, body }: Section, number: string) => `
 
 const KIT = [
   ['tokens.css', 'Semua token, dua tema. Pasang ini dulu.'],
+  ['tokens.json', 'Token yang sama dalam bentuk JSON, buat dibaca script.'],
   ['motion.css', 'Animasi enter dan grow.'],
   ['motion.js', 'Pasangannya, dua function.'],
-  ['tokens.json', 'Isi yang sama, buat dibaca script.'],
 ];
+const REPO = 'https://github.com/hellokhairiabil/avrodaci';
+const view = (href: string) => `<div><a class="av-button av-button--outline av-button--sm" href="${href}">View</a></div>`;
 
 document.body.insertAdjacentHTML(
   'afterbegin',
@@ -43,9 +45,10 @@ document.body.insertAdjacentHTML(
       { heading: 'h1', withMark: true, extra: copyButton('tokens.css', 'Copy tokens.css', 'av-button--outline av-button--lg') },
     )}
     <section class="part" id="quick-start">
-      <header><h2 class="av-enter">Quick start</h2><p class="av-enter">File CSS biasa, tanpa framework. Cara pasangnya ada di <a href="https://github.com/hellokhairiabil/avrodaci#quick-start">README</a>.</p></header>
+      <header><h2 class="av-enter">Quick start</h2><p class="av-enter">File CSS biasa, tanpa framework. Cara pasangnya ada di <a href="${REPO}#quick-start">README</a>.</p></header>
       <ul class="kit">${each(KIT, ([name, use]) => `<li class="av-enter"><b>${name}</b><p>${use}</p><small>${comma(new Blob([files[name]]).size / 1024, 1)} KB</small><div>${copyButton(name)}${downloadButton(name)}</div></li>`)}
-        <li class="av-enter"><b>Components</b><p>Satu file CSS per component. Copy langsung di section-nya.</p><small>${chapters.find(({ id }) => id === 'components')!.sections.length} components</small><div><a class="av-button av-button--outline av-button--sm" href="#components">View</a></div></li></ul>
+        <li class="av-enter"><b>Fonts</b><p>Mona Sans dan Archivo, lengkap dengan lisensinya.</p><small>2 fonts</small>${view(`${REPO}/tree/main/fonts`)}</li>
+        <li class="av-enter"><b>Components</b><p>Satu file CSS per component. Copy langsung di section-nya.</p><small>${chapters.find(({ id }) => id === 'components')!.sections.length} components</small>${view('#components')}</li></ul>
     </section>
     <section class="part" id="contents">
       <header><h2 class="av-enter">Contents</h2></header>

@@ -5,7 +5,7 @@
     "canvas": {
       "type": "color",
       "use": "Background halaman.",
-      "why": "Sengaja beda tipis dari surface, jadi card tetap kelihatan misah walaupun shadow-nya tipis."
+      "why": "Dibedakan sedikit dari surface, jadi card tetap kelihatan terpisah walaupun shadow-nya tipis."
     },
     "surface": {
       "type": "color",
@@ -85,7 +85,7 @@
 
     "highlight-bg": {
       "type": "color",
-      "use": "Penanda active state: menu sekarang, halaman sekarang, badge.",
+      "use": "Penanda menu atau halaman yang lagi dibuka, juga buat badge.",
       "why": "Tambahkan bold atau border. Warnanya tipis, jadi nggak cukup kalau jadi satu-satunya tanda."
     },
     "highlight-text": {
@@ -234,7 +234,7 @@
     },
     "dur-base": {
       "type": "duration",
-      "use": "Elemen yang bergeser, membuka, atau muncul.",
+      "use": "Elemen yang bergeser, terbuka, atau muncul.",
       "why": "Jaraknya lebih jauh dari sekadar ganti warna, jadi butuh waktu supaya kelihatan. Tetap di bawah 300ms, supaya nggak terasa menunggu.",
       "value": "200ms"
     },
@@ -246,7 +246,7 @@
     },
     "dur-slow": {
       "type": "duration",
-      "use": "Konten yang enter, dan warna yang grow.",
+      "use": "Enter, grow, dan Meter yang terisi.",
       "why": "Boleh lebih dari 300ms, karena nggak ada yang ditunggu: isinya sudah kebaca sebelum animasinya selesai.",
       "value": "600ms"
     },

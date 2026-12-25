@@ -1,6 +1,6 @@
 {
   "label": "tactile",
-  "note": "Warnanya dari tactile 0.9.1. Kuning cuma buat yang bisa ditekan, jadi link dan badge di tema ini nggak kuning, dan nggak ada gradient.",
+  "note": "Warnanya dari tactile 0.9.1. Kuning dipakai buat button, slider, dan meter, bukan buat link atau badge. Gradient besarnya dimatikan.",
   "scheme": "light",
   "tokens": {
     "canvas": "{tactile.layer-1}",

@@ -30,7 +30,7 @@ const PRINCIPLES: Rule[] = [
   },
   {
     rule: 'Pakai spacing yang sudah ada',
-    why: 'Delapan step sudah cukup. Kalau tiap layar punya angkanya sendiri, nggak ada dua layar yang kelihatan konsisten.',
+    why: 'Delapan step sudah cukup. Kalau tiap layar pakai angkanya sendiri, hasilnya nggak bakal kelihatan konsisten.',
     yes: '<code>var(--av-space-4)</code>',
     no: '<code>margin: 17px</code>',
   },
