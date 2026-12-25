@@ -1,0 +1,80 @@
+/*
+  <div class="av-meter" role="meter" aria-label="Storage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" style="--av-meter: 64%"></div>
+
+  Value        --av-meter, in percent. Keep it the same as aria-valuenow. Below 0% or above 100% it stays inside the track.
+  Almost full  av-meter--danger. Red and striped, so the difference is more than a colour.
+  With text    <div class="av-meter-group">
+                 <span class="av-meter__label" id="space">Storage</span>
+                 <span class="av-meter__value">6.4 of 10 GB</span>
+                 <div class="av-meter" role="meter" aria-labelledby="space" …></div>
+               </div>
+*/
+@layer av.components {
+  .av-meter {
+    --_size: 0.75rem;
+    --_amount: var(--av-meter, 0%);
+    --_bg: var(--av-action-bg);
+    --_edge: var(--av-action-border);
+    --_sheen: var(--av-action-sheen);
+
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--_size);
+    border-radius: var(--av-radius-full);
+    background: var(--av-canvas);
+    /* A drawn edge, not a border: this way the filled part covers it, and 64% is 64% of the whole length. */
+    box-shadow: inset 0 0 0 1px var(--av-border-control);
+    /* High contrast mode takes away backgrounds and shadows. Here that is all there is. */
+    forced-color-adjust: none;
+  }
+
+  /* The same material as the main Button. */
+  .av-meter::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    /* Never smaller than a dot, so a little bit can be seen, and never longer than the track. */
+    width: clamp(var(--_size), var(--_amount), 100%);
+    border: 1px solid var(--_edge);
+    border-radius: inherit;
+    background-color: var(--_bg);
+    background-image: var(--_sheen);
+    /* Nothing at 0%, everything from 0.01% on. */
+    opacity: calc(var(--_amount) * 10000);
+    transition-property: width, opacity;
+    transition-duration: var(--av-dur-slow);
+    transition-timing-function: var(--av-ease-out);
+    content: '';
+  }
+
+  .av-meter--danger {
+    --_bg: var(--av-danger);
+    --_edge: var(--av-danger);
+    --_sheen: var(--av-action-sheen), repeating-linear-gradient(-45deg, transparent 0 6px, var(--av-surface) 6px 8px);
+  }
+
+  .av-meter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--av-space-2) var(--av-space-4);
+    color: var(--av-text);
+    font: var(--av-font-weight-medium) var(--av-font-size-sm) / var(--av-line-height-tight) var(--av-font-ui);
+    font-variant-ligatures: no-common-ligatures;
+  }
+
+  .av-meter__label,
+  .av-meter__value {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* No tabular-nums: Mona Sans draws those with a stripe through the zero, and "10 GB" is not a code. */
+  .av-meter__value {
+    color: var(--av-text-muted);
+    font-weight: var(--av-font-weight-normal);
+  }
+}

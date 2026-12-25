@@ -1,0 +1,63 @@
+/*
+  Two movements. Their functions, enter() and grow(), are in motion.js.
+
+  1. Enter: rises a little while it fades in.
+
+       <h2 class="av-enter">Title</h2>
+
+     Without JavaScript, everything enters when the page opens. With enter(), each part waits until its top is a quarter
+     of the way up the screen.
+
+     Order   What starts together goes one after another, by itself. For what is on the first screen, write the number
+             yourself: style="--av-order: 1".
+     Group   Put av-enter-group around it, and every .av-enter inside starts as one. While it waits, the group has the
+             attribute data-av-wait, so a movement of your own can wait along with it.
+
+  2. Grow: a new look spreads from the spot that was pressed, for changing the theme. Started by grow().
+*/
+@layer av.components {
+  /* Paper gets everything at once, and nothing halfway. */
+  @media screen {
+    /* Only the start is written down. It ends as whatever the element looks like by itself. */
+    .av-enter {
+      animation: av-enter var(--av-dur-slow) var(--av-ease-out) calc(var(--av-order, 0) * var(--av-stagger)) backwards;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .av-enter[data-av-wait],
+    [data-av-wait] .av-enter {
+      opacity: 0 !important;
+      animation: none;
+      /* What cannot be seen should not be pressed by accident. The keyboard can still get to it, and then it enters. */
+      pointer-events: none;
+    }
+  }
+
+  @keyframes av-enter {
+    from {
+      opacity: 0;
+      translate: 0 var(--av-rise);
+    }
+  }
+
+  :root[data-av-grow]::view-transition-group(root),
+  :root[data-av-grow]::view-transition-old(root) {
+    animation: none;
+  }
+
+  :root[data-av-grow]::view-transition-new(root) {
+    animation: av-grow var(--av-dur-slow) var(--av-ease-grow);
+    mix-blend-mode: normal;
+  }
+
+  /* 142% reaches the far corner, wherever it starts. */
+  @keyframes av-grow {
+    from {
+      clip-path: circle(0 at var(--av-x, 50%) var(--av-y, 50%));
+    }
+    to {
+      clip-path: circle(142% at var(--av-x, 50%) var(--av-y, 50%));
+    }
+  }
+}

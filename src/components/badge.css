@@ -1,0 +1,73 @@
+/*
+  <span class="av-badge">Draft</span>
+
+  Variant  av-badge--highlight, av-badge--danger, av-badge--inverse
+  Icon     An <svg> before the text, if you want one.
+  Number   One digit makes a square, and all digits have the same width.
+
+  Not something to press. The text says the status, the colour only helps.
+*/
+@layer av.components {
+  .av-badge {
+    /* Variants only swap these. */
+    --_bg: var(--av-surface-hover);
+    /* On a row that gets this same colour on hover, the edge is what is left of the shape. */
+    --_edge: var(--av-border);
+    --_label: var(--av-text);
+
+    display: inline-block;
+    box-sizing: border-box;
+    /* As big as its text, whatever the parent stretches or squeezes. The title next to it can wrap instead. */
+    flex: none;
+    width: fit-content;
+    height: fit-content;
+    min-width: 1.5rem;
+    max-width: 100%;
+    /* The 1px edge counts as padding, so one line is exactly 24px tall, and one digit fits inside the square. */
+    padding: calc(var(--av-space-1) - 1px) calc(var(--av-space-2) - 1px);
+    border: 1px solid var(--_edge);
+    border-radius: var(--av-radius-sm);
+    background: var(--_bg);
+    color: var(--_label);
+    font: var(--av-font-weight-medium) var(--av-font-size-xs) / 1rem var(--av-font-ui);
+    font-variant-ligatures: no-common-ligatures;
+    font-variant-numeric: tabular-nums;
+    /* Some computers round every digit to whole pixels, each on its own, and then a 1 is narrower than an 8 after all. */
+    text-rendering: geometricPrecision;
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+
+  .av-badge--highlight {
+    --_bg: var(--av-highlight-bg);
+    --_edge: transparent;
+    --_label: var(--av-highlight-text);
+  }
+
+  .av-badge--danger {
+    --_bg: var(--av-surface);
+    --_edge: var(--av-danger);
+    --_label: var(--av-danger);
+  }
+
+  .av-badge--inverse {
+    --_bg: var(--av-inverse-bg);
+    --_edge: transparent;
+    --_label: var(--av-inverse-text);
+  }
+
+  /* The icon has its own place beside the text. As a part of the text, it could end up alone on the first line. */
+  .av-badge:has(> svg) {
+    position: relative;
+    padding-inline-start: calc(2 * var(--av-space-1) + 1.125em);
+  }
+
+  .av-badge > svg {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--av-space-1);
+    width: 1.125em;
+    height: 1.125em;
+    margin-block: auto;
+  }
+}

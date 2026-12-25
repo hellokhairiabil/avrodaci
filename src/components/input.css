@@ -1,0 +1,277 @@
+/*
+  <div class="av-field">
+    <label for="email">Email</label>
+    <input class="av-input" id="email" type="email" aria-describedby="email-note" />
+    <p class="av-field__note" id="email-note">Dipakai buat masuk.</p>
+  </div>
+
+  Textarea   <textarea class="av-input">
+  Invalid    aria-invalid="true" on the input. Change the note as well, so it says how to fix it.
+  Read-only  readonly. The text can be copied, and is still sent along.
+  Disabled   disabled. The text is not sent along.
+
+  <label class="av-search">
+    <svg …></svg>
+    <input class="av-input" type="search" aria-label="Search" />
+    <kbd>/</kbd>
+  </label>
+
+  Shortcut   The kbd is optional. It is only a hint: to make the key work, move the focus with JavaScript.
+             It does not show on touch screens, because there is no keyboard.
+*/
+@layer av.components {
+  .av-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--av-space-2);
+  }
+
+  .av-field > label:not(.av-search) {
+    color: var(--av-text);
+    font: var(--av-font-weight-medium) var(--av-font-size-sm) / var(--av-line-height-tight) var(--av-font-ui);
+    font-variant-ligatures: no-common-ligatures;
+    overflow-wrap: anywhere;
+  }
+
+  .av-input {
+    /* States only swap these. */
+    --_bg: var(--av-surface);
+    --_edge: var(--av-border-control);
+    --_line: 1px;
+    --_text: var(--av-text);
+    --_hint: var(--av-text-muted);
+    --_start: var(--av-space-3);
+    --_end: var(--av-space-3);
+
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.5rem;
+    margin: 0;
+    /* A thicker edge takes its room from the padding, so nothing in the field or around it moves. */
+    padding-block: calc(var(--av-space-2) - var(--_line));
+    padding-inline: calc(var(--_start) - var(--_line)) calc(var(--_end) - var(--_line));
+    border: var(--_line) solid var(--_edge);
+    border-radius: var(--av-radius-md);
+    background: var(--_bg);
+    color: var(--_text);
+    /* The same line height as a button, or their text would not line up when they stand side by side. */
+    font: var(--av-font-weight-normal) var(--av-font-size-sm) / var(--av-line-height-tight) var(--av-font-ui);
+    font-variant-ligatures: no-common-ligatures;
+    text-overflow: ellipsis;
+    transition: border-color var(--av-dur-fast) var(--av-ease-out);
+    appearance: none;
+  }
+
+  textarea.av-input {
+    line-height: var(--av-line-height-normal);
+    resize: vertical;
+  }
+
+  .av-input::placeholder {
+    color: var(--_hint);
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .av-input:hover {
+      --_edge: var(--av-text-muted);
+    }
+  }
+
+  .av-input:focus-visible {
+    outline: 2px solid var(--av-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .av-input[aria-invalid='true'] {
+    --_edge: var(--av-danger);
+    --_line: 2px;
+  }
+
+  /* Nothing to fill in here, so no solid box. The text stays as easy to read as anywhere else. */
+  .av-input[readonly] {
+    --_bg: transparent;
+    --_edge: var(--av-border-control);
+    border-style: dashed;
+  }
+
+  .av-input:disabled {
+    --_bg: var(--av-disabled-bg);
+    --_edge: transparent;
+    --_text: var(--av-disabled-text);
+    --_hint: var(--av-disabled-text);
+    /* iPhones make this text paler by themselves. */
+    opacity: 1;
+    -webkit-text-fill-color: var(--_text);
+    cursor: not-allowed;
+  }
+
+  /* Browsers give a field that they filled in a colour of their own, with !important. That can't be undone, only covered. */
+  .av-input:autofill {
+    box-shadow: inset 0 0 0 100vmax var(--av-surface);
+    -webkit-text-fill-color: var(--_text);
+  }
+
+  .av-field__note {
+    position: relative;
+    margin: 0;
+    color: var(--av-text-muted);
+    font: var(--av-font-weight-normal) var(--av-font-size-sm) / var(--av-line-height-normal) var(--av-font-body);
+    overflow-wrap: anywhere;
+  }
+
+  .av-field:has([aria-invalid='true']) > .av-field__note {
+    padding-inline-start: 1.375rem;
+    color: var(--av-danger);
+  }
+
+  /* Drawn with a line and a letter, so it survives printing and high contrast. The empty text keeps it silent. */
+  .av-field:has([aria-invalid='true']) > .av-field__note::before {
+    position: absolute;
+    inset-block-start: 0.1875rem;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 0.9375rem;
+    height: 0.9375rem;
+    border: 1.5px solid;
+    border-radius: var(--av-radius-full);
+    font: var(--av-font-weight-strong) 0.625rem / 1 var(--av-font-ui);
+    content: '!';
+    content: '!' / '';
+  }
+
+  /* A field like any other, with an icon and a hint on top. Clicks go straight through them. */
+  .av-search {
+    position: relative;
+    display: block;
+    color: var(--av-text-muted);
+  }
+
+  .av-search:has(:disabled) {
+    color: var(--av-disabled-text);
+  }
+
+  .av-search > .av-input {
+    --_start: 2.25rem;
+    --_end: var(--av-space-2);
+    padding-block: 0;
+  }
+
+  .av-search > :is(svg, kbd) {
+    position: absolute;
+    inset-block: 0;
+    margin-block: auto;
+    pointer-events: none;
+  }
+
+  .av-search > svg {
+    inset-inline-start: var(--av-space-3);
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .av-search > kbd {
+    inset-inline-end: var(--av-space-2);
+    display: none;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding-inline: var(--av-space-1);
+    border: 1px solid var(--av-border);
+    border-bottom-width: 2px;
+    border-radius: var(--av-radius-sm);
+    font: var(--av-font-weight-medium) var(--av-font-size-xs) / 1 var(--av-font-ui);
+  }
+
+  /* Only as long as it helps: there is a keyboard, and the field is waiting. After that the text gets the room. */
+  @media not (pointer: coarse) {
+    .av-search:has(> kbd):not(:has(:focus, :disabled, [placeholder]:not(:placeholder-shown))) {
+      > kbd {
+        display: grid;
+      }
+
+      > .av-input {
+        --_end: 4.5rem;
+      }
+    }
+  }
+
+  /* Safari on a Mac keeps an empty place for an icon of its own. */
+  .av-search > .av-input::-webkit-search-decoration {
+    appearance: none;
+  }
+
+  /* The browser's own clear button, drawn again. High contrast mode would drop this drawing, so there it keeps the original. */
+  @media (forced-colors: none) {
+    .av-search > .av-input::-webkit-search-cancel-button {
+      --_cross: var(--av-text-muted);
+      --_stroke: transparent calc(50% - 1px), var(--_cross) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 1px);
+
+      align-self: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      margin: 0;
+      margin-inline-start: var(--av-space-1);
+      border-radius: var(--av-radius-sm);
+      background: linear-gradient(45deg, var(--_stroke)), linear-gradient(-45deg, var(--_stroke));
+      background-position: center;
+      background-size: 0.5rem 0.5rem;
+      background-repeat: no-repeat;
+      /* Safari would cut the shape of its own icon out of this one. */
+      mask: none;
+      /* On its own Chrome only shows it while the field is hovered or focused, and Safari shows it paler. */
+      opacity: 1;
+      pointer-events: auto;
+      cursor: pointer;
+      appearance: none;
+    }
+
+    /* Nothing to press here, but Safari would show it all the same. */
+    .av-search > .av-input:is(:disabled, [readonly])::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    .av-search > .av-input::-webkit-search-cancel-button:active {
+      --_cross: var(--av-text);
+      translate: 0 1px;
+    }
+
+    @media (hover: hover) {
+      .av-search > .av-input::-webkit-search-cancel-button:hover {
+        --_cross: var(--av-text);
+        background-color: var(--av-surface-hover);
+      }
+
+      /* Safari never paints a shadow on this button. There it only sinks. */
+      .av-search > .av-input::-webkit-search-cancel-button:active {
+        box-shadow: var(--av-shadow-press);
+      }
+    }
+
+    /* Exactly as tall as the room between the edges. In Safari anything more would make the field taller. */
+    @media (pointer: coarse) {
+      .av-search > .av-input::-webkit-search-cancel-button {
+        width: var(--av-tap-min);
+        height: calc(var(--av-tap-min) + 2px - 2 * var(--_line));
+        margin-inline-end: calc(var(--_line) - var(--_end));
+      }
+    }
+  }
+
+  @media (pointer: coarse) {
+    .av-input {
+      min-height: max(2.5rem, var(--av-tap-min));
+      /* Below 16px, iPhones zoom in on the field. */
+      font-size: max(16px, var(--av-font-size-md));
+    }
+
+    /* The clear button only gets what lies between the edges, and that has to be 44px as well. */
+    .av-search > .av-input {
+      min-height: max(2.5rem, calc(var(--av-tap-min) + 2px));
+    }
+  }
+}

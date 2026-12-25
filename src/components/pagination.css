@@ -1,0 +1,149 @@
+/*
+  <nav class="av-pagination" aria-label="Pages">
+    <a href="?page=4" aria-label="Previous"><svg …></svg></a>
+    <a href="?page=1">1</a>
+    <span aria-hidden="true">…</span>
+    <a href="?page=4">4</a>
+    <a href="?page=5" aria-current="page">5</a>
+    <a href="?page=6">6</a>
+    <span aria-hidden="true">…</span>
+    <a href="?page=12">12</a>
+    <span class="av-pagination__count">5 of 12</span>
+    <a href="?page=6" aria-label="Next"><svg …></svg></a>
+  </nav>
+
+  Order     Previous first, Next last. Fill the seven places between them, so nothing moves when the page changes.
+  Disabled  On the first page, take the href off Previous, and add role="link" aria-disabled="true". On the last page, off Next.
+  Narrow    Below 24.5rem only Previous, av-pagination__count and Next are left. What counts is the width of its container,
+            not of the screen.
+*/
+@layer av.components {
+  .av-pagination {
+    container: av-pagination / inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--av-space-1);
+    /* Something that is measured can't take its width from its content. Without this it would shrink to nothing next to other things. */
+    width: 100%;
+    color: var(--av-text);
+    /* Lighter than a button, so the bold one stands out. */
+    font: var(--av-font-weight-normal) var(--av-font-size-sm) / var(--av-line-height-tight) var(--av-font-ui);
+    font-variant-numeric: tabular-nums;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* One square for every number, so page 10 takes no more room than page 9. */
+  .av-pagination > * {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0 var(--av-space-1);
+    border: 1px solid transparent;
+    border-radius: var(--av-radius-md);
+  }
+
+  .av-pagination > a {
+    --_lit: var(--av-surface-hover);
+
+    position: relative;
+    color: inherit;
+    text-decoration: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: background-color, box-shadow, translate, scale;
+    transition-duration: var(--av-dur-fast);
+    transition-timing-function: var(--av-ease-out);
+  }
+
+  .av-pagination > span {
+    color: var(--av-text-muted);
+  }
+
+  .av-pagination svg {
+    width: 1.125em;
+    height: 1.125em;
+  }
+
+  /* On a phone, :hover stays on after a tap. */
+  @media (hover: hover) {
+    .av-pagination > a[href]:hover {
+      background-color: var(--_lit);
+    }
+  }
+
+  /* In at once, out softly, the same as a button. */
+  .av-pagination > a[href]:active {
+    background-color: var(--_lit);
+    box-shadow: var(--av-shadow-press);
+    translate: 0 1px;
+    scale: 0.985;
+    transition: none;
+  }
+
+  .av-pagination > a:focus-visible {
+    outline: 2px solid var(--av-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .av-pagination > a[aria-current='page'] {
+    --_lit: var(--av-highlight-bg);
+
+    border-color: var(--av-border-control);
+    background-color: var(--av-highlight-bg);
+    color: var(--av-highlight-text);
+    font-weight: var(--av-font-weight-strong);
+  }
+
+  .av-pagination > [aria-disabled='true'] {
+    background: var(--av-disabled-bg);
+    color: var(--av-disabled-text);
+    cursor: not-allowed;
+  }
+
+  .av-pagination > .av-pagination__count {
+    flex: 1;
+    display: none;
+    min-width: auto;
+    padding: 0;
+    color: inherit;
+    font-weight: var(--av-font-weight-medium);
+    text-align: center;
+  }
+
+  /* Nine squares and the eight gaps between them. With less room only the ends stay, and the numbers become one sentence. */
+  @container av-pagination (width < 24.5rem) {
+    .av-pagination > :not(:first-child, :last-child) {
+      display: none;
+    }
+
+    .av-pagination > .av-pagination__count {
+      display: grid;
+    }
+
+    /* With very large text the arrows give up some of their width before the line has to break. */
+    .av-pagination > :is(:first-child, :last-child) {
+      --_least: min(2.5rem, var(--av-tap-min));
+
+      flex: 99 0 var(--_least);
+      min-width: var(--_least);
+      max-width: 2.5rem;
+    }
+  }
+
+  /* The squares keep their size, and a finger may land in the gap. */
+  @media (pointer: coarse) {
+    .av-pagination > a::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--av-tap-min));
+      height: max(100%, var(--av-tap-min));
+      translate: -50% -50%;
+      content: '';
+    }
+  }
+}

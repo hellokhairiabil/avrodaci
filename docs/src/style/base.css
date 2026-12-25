@@ -1,0 +1,151 @@
+/* Only for the tactile theme, and only downloaded once somebody turns that on. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  body,
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  figure,
+  pre,
+  fieldset,
+  ul,
+  ol,
+  dl,
+  dd {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  ul,
+  ol {
+    list-style: none;
+  }
+
+  button,
+  input {
+    color: inherit;
+    font: inherit;
+  }
+
+  /* In this layer, so a link that looks like a button keeps the colours of the button. */
+  a {
+    color: var(--av-text-accent);
+    text-underline-offset: 0.2em;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+:root {
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  /* The colours of the covers. Every theme can say which of its colours may fill a whole screen. */
+  --cover-1: var(--av-action-bg);
+  --cover-2: var(--av-highlight-bg);
+  --cover-3: var(--av-surface);
+  scroll-padding-top: 1rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* In tactile, yellow is only for what can be pressed. */
+:root[data-av-theme='tactile'] {
+  --cover-1: var(--av-highlight-bg);
+  --cover-2: var(--av-canvas);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-glide] {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background: var(--av-canvas);
+  color: var(--av-text);
+  font: 400 1.0625rem / 1.55 var(--av-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+b,
+strong {
+  font-family: var(--av-font-ui);
+  font-weight: var(--av-font-weight-strong);
+  font-variant-ligatures: no-common-ligatures;
+  overflow-wrap: break-word;
+}
+
+h2,
+h3 {
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+h4 {
+  font-size: var(--av-font-size-lg);
+  line-height: var(--av-line-height-tight);
+  letter-spacing: -0.01em;
+}
+
+p {
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+small,
+output {
+  font-size: var(--av-font-size-sm);
+}
+
+code,
+pre {
+  font-family: var(--av-font-mono);
+  font-size: 0.875rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--av-focus-ring);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--av-space-3);
+}

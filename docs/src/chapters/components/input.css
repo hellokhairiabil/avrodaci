@@ -1,0 +1,38 @@
+#input .code + .stage {
+  margin-top: var(--av-space-3);
+}
+
+#input .view {
+  align-content: center;
+  gap: var(--av-space-4);
+}
+
+/* Room for the tallest example, so the controls stay under the pointer. */
+#input header + .stage .view {
+  min-height: 14rem;
+}
+
+#input .view > * {
+  width: min(100%, 22rem);
+}
+
+#input .view > p {
+  color: var(--av-text-muted);
+  font-size: var(--av-font-size-sm);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* On the smallest phones the four states only just fit next to each other. */
+@media (width < 22.5rem) {
+  #input .choice label {
+    padding-inline: var(--av-space-2);
+  }
+}
+
+/* No keyboard, no hint, so nothing to turn off either. */
+@media (pointer: coarse) {
+  #input .toggle:has([name='search-hint']) {
+    display: none;
+  }
+}

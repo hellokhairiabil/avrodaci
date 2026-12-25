@@ -60,7 +60,11 @@
     --av-dur-fast: 120ms;
     --av-dur-base: 200ms;
     --av-dur-spin: 800ms;
+    --av-dur-slow: 600ms;
+    --av-stagger: 60ms;
+    --av-rise: 28px;
     --av-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --av-ease-grow: cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   [data-av-theme='tactile'] {
@@ -122,7 +126,11 @@
     --av-dur-fast: 120ms;
     --av-dur-base: 200ms;
     --av-dur-spin: 800ms;
+    --av-dur-slow: 600ms;
+    --av-stagger: 60ms;
+    --av-rise: 28px;
     --av-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --av-ease-grow: cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -131,6 +139,8 @@
       --av-dur-fast: 0ms;
       --av-dur-base: 0ms;
       --av-dur-spin: 0ms;
+      --av-dur-slow: 0ms;
+      --av-stagger: 0ms;
     }
   }
 }

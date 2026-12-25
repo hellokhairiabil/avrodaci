@@ -1,0 +1,25 @@
+/* This box plays the part of the screen, so the edges are close by on a laptop too. */
+#tooltip .view {
+  contain: layout;
+  min-height: 16rem;
+}
+
+#tooltip .av-tip {
+  grid-area: 2 / 2;
+}
+
+/* Only for the demo: it stays open, so people can see what the controls do. */
+#tooltip .held .av-tip {
+  --_show: block;
+  --_seen: 1;
+  --_tip-shift: 0px;
+}
+
+#tooltip .held .av-tooltip,
+#tooltip .held .av-tip::after {
+  animation: none;
+}
+
+#tooltip .code + p {
+  margin: var(--av-space-8) 0 var(--av-space-3);
+}

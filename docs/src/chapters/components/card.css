@@ -1,0 +1,13 @@
+/* As tall as the tallest card, so the page stays where it is while parts of the card come and go. */
+#card .view {
+  min-height: 26rem;
+  background: var(--av-canvas);
+}
+
+#card .view .av-card {
+  width: min(100%, 20rem);
+}
+
+#card .tools output {
+  color: var(--av-text-muted);
+}

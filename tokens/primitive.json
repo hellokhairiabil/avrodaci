@@ -4,22 +4,22 @@
     "lime": { "value": "#e3f4a0" },
     "mint": { "value": "#96e0aa" },
     "jade": { "value": "#4fc098" },
-    "jade-light": { "value": "#6bcd9f", "derived": "Jade yang digeser ke arah mint, buat tombol waktu di-hover." },
-    "jade-dark": { "value": "#45b28a", "derived": "Jade yang sedikit lebih gelap, buat tombol waktu ditekan." },
-    "jade-edge": { "value": "#3f9a7a", "derived": "Tepi tombol. Jade sendiri terlalu mirip halaman (2,13), yang ini 3,24." },
+    "jade-light": { "value": "#6bcd9f", "derived": "Jade yang digeser ke arah mint, buat hover state." },
+    "jade-dark": { "value": "#45b28a", "derived": "Jade yang sedikit lebih gelap, buat active state." },
+    "jade-edge": { "value": "#3f9a7a", "derived": "Border button. Jade sendiri terlalu mirip halaman (2,13), yang ini 3,24." },
     "pine": { "value": "#257a57", "derived": "Jade terlalu terang buat teks di atas putih (2,25). Yang ini 5,25." },
     "ink": { "value": "#14201a", "derived": "Teks di gambar hampir hitam dan agak hijau, tapi kodenya nggak ditulis." },
-    "moss": { "value": "#52645a", "derived": "Teks pendukung yang tetap kebaca, 6,31 di atas putih." },
-    "stone": { "value": "#6e8278", "derived": "Tepi input butuh kontras 3. Yang ini 4,10 di atas putih." },
-    "foam": { "value": "#f6faee", "derived": "Putih yang dikasih sedikit lime, supaya kartu putih kelihatan." },
-    "dew": { "value": "#e9f2dc", "derived": "Satu langkah lebih gelap dari foam, buat hover." },
-    "mist": { "value": "#dbe5d3", "derived": "Garis pemisah dan kontrol yang mati." },
-    "red": { "value": "#b3261e", "derived": "Gambarnya nggak punya merah, padahal pesan error butuh. Sama dengan merah di tactile." }
+    "moss": { "value": "#52645a", "derived": "Teks sekunder yang kontrasnya tetap lolos, 6,31 di atas putih." },
+    "stone": { "value": "#6e8278", "derived": "Border input butuh kontras 3. Yang ini 4,10 di atas putih." },
+    "foam": { "value": "#f6faee", "derived": "Putih yang dikasih sedikit lime, supaya card putih kelihatan." },
+    "dew": { "value": "#e9f2dc", "derived": "Satu step lebih gelap dari foam, buat hover." },
+    "mist": { "value": "#dbe5d3", "derived": "Divider dan elemen yang disabled." },
+    "red": { "value": "#b3261e", "derived": "Gambarnya nggak punya merah, padahal error message butuh. Sama dengan merah di tactile." }
   },
   "tactile": {
     "yellow": { "value": "#ffc21a" },
-    "yellow-2": { "value": "#ffcf4c", "derived": "Kuning dicampur 22% putih, sama dengan hover tombol di tactile." },
-    "yellow-edge": { "value": "#ad7600", "derived": "Tepi kuning di tactile (#c98a00) cuma 2,53 di atas halamannya. Digelapkan biar lolos 3." },
+    "yellow-2": { "value": "#ffcf4c", "derived": "Kuning dicampur 22% putih, sama dengan hover button di tactile." },
+    "yellow-edge": { "value": "#ad7600", "derived": "Border kuning di tactile (#c98a00) cuma 2,53 di atas halamannya. Digelapkan biar lolos 3." },
     "ink": { "value": "#1b1e1f" },
     "ink-2": { "value": "#4e5456" },
     "outline": { "value": "#757c78" },
@@ -27,7 +27,7 @@
     "ground": { "value": "#cdd0cb" },
     "layer-1": { "value": "#eceeea" },
     "layer-3": { "value": "#ffffff" },
-    "layer-3-hover": { "value": "#ededed", "derived": "Putih dicampur 8% ink, sama dengan hover tombol sekunder di tactile." },
+    "layer-3-hover": { "value": "#ededed", "derived": "Putih dicampur 8% ink, sama dengan hover secondary button di tactile." },
     "red": { "value": "#b3261e" }
   }
 }
