@@ -5,7 +5,8 @@ const css = ['dist/tokens.css', 'src/components/card.css'].map(file => readFileS
 
 /** The rest of the page comes after the design system, outside its layers, so it wins wherever they disagree. */
 const show = async (page, body, rest = '') => {
-  await page.setContent(`<!doctype html><html lang="id"><style>${css}</style><style>${rest}</style><body style="margin: 0; padding: 60px">${body}</body></html>`);
+  // Without the viewport line a phone zooms the page out, and then Safari's engine taps somewhere else than where the card is.
+  await page.setContent(`<!doctype html><html lang="id"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style><style>${rest}</style><body style="margin: 0; padding: 60px">${body}</body></html>`);
   await page.evaluate(() => {
     window.pressed = [];
     addEventListener('click', event => {
@@ -15,7 +16,7 @@ const show = async (page, body, rest = '') => {
   });
 };
 const LINKED = '<h2 class="av-card__title"><a class="av-card__link" href="#teh">Teh melati</a></h2>';
-const card = ({ title = LINKED, media = '', more = '' } = {}) => `<article class="av-card" style="width: 300px">${media}${title}<p>Seduh tiga menit, jangan lebih.</p>${more}</article>`;
+const card = ({ title = LINKED, media = '', more = '' } = {}) => `<article class="av-card" style="width: 300px; max-width: 100%">${media}${title}<p>Seduh tiga menit, jangan lebih.</p>${more}</article>`;
 
 const pressed = page => page.evaluate(() => window.pressed);
 const style = (locator, property) => locator.evaluate((el, p) => getComputedStyle(el)[p], property);
