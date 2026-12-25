@@ -37,7 +37,7 @@ test('without any JavaScript it rises into place when the page opens', async ({ 
   await settled(text);
 });
 
-test('further down it waits, unseen, until it is on screen', async ({ page }) => {
+test('further down it waits, unseen, and enters once', async ({ page }) => {
   await show(page, '<div class="gap"></div><p class="av-enter">Halo</p><div class="gap"></div>');
   await enter(page);
   const text = page.getByText('Halo');
@@ -55,15 +55,44 @@ test('further down it waits, unseen, until it is on screen', async ({ page }) =>
   expect(await moving(text)).toEqual([]);
 });
 
-test('a sliver at the edge is not enough to start', async ({ page }) => {
-  await show(page, '<div class="gap"></div><p class="av-enter" style="margin: 0; height: 400px">Halo</p><div class="gap"></div>');
+for (const [name, height] of [['a line of text', 20], ['a card', 400], ['something many screens tall', 9000]]) {
+  test(`${name} starts when its top is a quarter of the way up the screen, and not before`, async ({ page }) => {
+    await show(page, `<div class="gap"></div><p class="av-enter" style="margin: 0; height: ${height}px">Halo</p><div class="gap"></div>`);
+    await enter(page);
+    const text = page.getByText('Halo');
+    // The screen is 600px tall, so the line lies 150px above its lower edge.
+    await scrollTo(page, 2000 - 600 + 145);
+    await page.waitForTimeout(150);
+    expect(await style(text, 'opacity')).toBe('0');
+    await scrollTo(page, 2000 - 600 + 155);
+    await expect.poll(() => moving(text)).toEqual(['av-enter']);
+  });
+}
+
+test('coming from below, it is there as soon as it is on screen', async ({ page }) => {
+  await show(page, '<div class="gap"></div><p class="av-enter" style="margin: 0; height: 100px">Halo</p><div class="gap"></div><div class="gap"></div>');
+  await page.evaluate(() => scrollTo(0, 3000));
   await enter(page);
   const text = page.getByText('Halo');
-  await scrollTo(page, 2000 - 600 + 30);
-  await page.waitForTimeout(100);
   expect(await style(text, 'opacity')).toBe('0');
-  await scrollTo(page, 2000 - 600 + 50);
-  await expect.poll(() => moving(text)).toEqual(['av-enter']);
+  await scrollTo(page, 2090);
+  await settled(text);
+});
+
+test('what is on the first screen is left alone, also in its last quarter', async ({ page }) => {
+  await show(page, '<div style="height: 560px"></div><p class="av-enter" style="margin: 0">Halo</p><div class="gap"></div>');
+  const text = page.getByText('Halo');
+  await settled(text);
+  await enter(page);
+  expect(await style(text, 'opacity')).toBe('1');
+  expect(await moving(text)).toEqual([]);
+});
+
+test('something that is opened in the last quarter of a page is not left out', async ({ page }) => {
+  await show(page, '<div style="height: 500px"></div><p class="av-enter" style="margin: 0" hidden>Halo</p>');
+  await enter(page);
+  await page.getByText('Halo').evaluate(el => (el.hidden = false));
+  await settled(page.getByText('Halo'));
 });
 
 test('what arrives together starts one after another', async ({ page }) => {
@@ -97,6 +126,7 @@ test('a group enters as one, even the parts that are still below the edge', asyn
   expect(await style(title, 'opacity')).toBe('0');
   expect(await style(note, 'opacity')).toBe('0');
 
+  // The top of the group is over the line. The note, 400px further down, is not even on the screen.
   await scrollTo(page, 1600);
   await expect.poll(() => moving(note)).toEqual(['av-enter']);
   expect(await style(note, 'animationDelay')).toBe('0.06s');
@@ -115,6 +145,37 @@ for (const [name, body] of [
     expect(await style(page.getByText('akhir'), 'opacity')).toBe('0');
     await scrollTo(page, 2000);
     await settled(page.getByText('akhir'));
+  });
+}
+
+test('what cannot be seen yet cannot be pressed by accident', async ({ page }) => {
+  await show(page, '<div class="gap"></div><a class="av-enter" href="#beli" style="display: block; height: 60px">Beli</a><div class="gap"></div>');
+  await enter(page);
+  const under = () => page.evaluate(() => document.elementFromPoint(20, innerHeight - 60).tagName);
+  await scrollTo(page, 2000 - 600 + 90);
+  await page.waitForTimeout(150);
+  expect(await under()).not.toBe('A');
+  await scrollTo(page, 2000 - 600 + 300);
+  await settled(page.getByText('Beli'));
+  await scrollTo(page, 2000 - 600 + 90);
+  expect(await under()).toBe('A');
+});
+
+for (const [name, inside] of [
+  ['one element', '<p class="av-enter"><button>Beli</button></p>'],
+  ['a group', '<section class="av-enter-group"><p class="av-enter">Teh melati</p><p class="av-enter"><button>Beli</button></p></section>'],
+]) {
+  test(`${name} that the keyboard gets to first does not keep waiting`, async ({ page }) => {
+    await show(page, `<button>Awal</button><div class="gap"></div>${inside}<div class="gap"></div>`);
+    await enter(page);
+    // On the screen, but still under the line. The browser sees no reason to scroll any further.
+    await scrollTo(page, 2020 - 600 + 90);
+    await page.waitForTimeout(150);
+    const button = page.getByRole('button', { name: 'Beli' });
+    const part = page.locator('.av-enter', { has: button });
+    expect(await style(part, 'opacity')).toBe('0');
+    await button.evaluate(el => el.focus({ preventScroll: true }));
+    await settled(part);
   });
 }
 

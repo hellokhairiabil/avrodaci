@@ -1,18 +1,19 @@
 /*
-  Dua gerakan. Fungsinya, enter() dan grow(), ada di motion.js.
+  Two movements. Their functions, enter() and grow(), are in motion.js.
 
-  1. Masuk: naik sedikit sambil muncul.
+  1. Enter: rises a little while it fades in.
 
-       <h2 class="av-enter">Judul</h2>
+       <h2 class="av-enter">Title</h2>
 
-     Tanpa JavaScript, semuanya masuk waktu halaman dibuka. Dengan enter(), tiap bagian nunggu sampai kelihatan di layar.
+     Without JavaScript, everything enters when the page opens. With enter(), each part waits until its top is a quarter
+     of the way up the screen.
 
-     Urutan    Yang masuk bareng waktu halaman digeser diurutkan sendiri. Buat yang kelihatan sejak halaman dibuka,
-               tulis angkanya: style="--av-order: 1".
-     Kelompok  av-enter-group di pembungkusnya. Semua .av-enter di dalamnya mulai bareng. Selama nunggu, pembungkusnya
-               punya atribut data-av-wait, jadi gerakan buatan sendiri bisa ikut nunggu.
+     Order   What starts together goes one after another, by itself. For what is on the first screen, write the number
+             yourself: style="--av-order: 1".
+     Group   Put av-enter-group around it, and every .av-enter inside starts as one. While it waits, the group has the
+             attribute data-av-wait, so a movement of your own can wait along with it.
 
-  2. Tumbuh: tampilan baru melebar dari titik yang ditekan, buat ganti tema. Dipanggil lewat grow().
+  2. Grow: a new look spreads from the spot that was pressed, for changing the theme. Started by grow().
 */
 @layer av.components {
   /* Paper gets everything at once, and nothing halfway. */
@@ -28,6 +29,8 @@
     [data-av-wait] .av-enter {
       opacity: 0 !important;
       animation: none;
+      /* What cannot be seen should not be pressed by accident. The keyboard can still get to it, and then it enters. */
+      pointer-events: none;
     }
   }
 

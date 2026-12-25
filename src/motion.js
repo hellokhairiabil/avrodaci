@@ -1,52 +1,81 @@
+// How far up the screen something has to be before it enters. 25% is a quarter of the way.
+const LINE = 25;
+
 // The eighth one starts 420ms late. Anything after it starts at the same time, or a full screen would take too long.
 const LAST = 7;
 
 /**
- * Bikin tiap .av-enter nunggu sampai kelihatan di layar, baru masuk. Sekali saja.
+ * Makes every .av-enter wait until its top is a quarter of the way up the screen, and then enter. Once.
  *
  *   import { enter } from './motion.js';
  *   enter();
  *
- * Panggil sesudah isinya ada di halaman. Buat isi yang datang belakangan, panggil lagi dengan wadahnya: enter(wadah).
- * Yang dikembalikan adalah fungsi buat berhenti. Yang masih nunggu langsung ditampilkan.
+ * Call it when the content is on the page. For content that comes later, call it again with what holds it: enter(list).
+ * It gives back a function that stops it all, and shows whatever is still waiting.
  *
  * @param {ParentNode} [root]
  */
 export function enter(root = document) {
   /** @type {NodeListOf<HTMLElement>} */
   const all = root.querySelectorAll('.av-enter-group, .av-enter:not(.av-enter-group .av-enter)');
+  /** Waiting, but already somewhere on the screen. @type {Set<Element>} */
+  const below = new Set();
 
-  const watcher = new IntersectionObserver(
-    entries => {
-      let order = 0;
-      for (const { target, isIntersecting, intersectionRatio, boundingClientRect } of entries) {
-        const waiting = target.hasAttribute('data-av-wait');
-        if (!waiting) {
-          // The first look. What is already on screen started by itself, and may even be done.
-          if (isIntersecting) watcher.unobserve(target);
-          else target.setAttribute('data-av-wait', '');
-          continue;
-        }
-
-        // A tenth of it, so there is something to see. That much of a very tall element may never fit on the screen.
-        if (!isIntersecting || (intersectionRatio < 0.1 && boundingClientRect.height <= innerHeight)) continue;
-
-        const parts = target.matches('.av-enter-group') ? target.querySelectorAll('.av-enter') : [target];
-        for (const part of /** @type {Iterable<HTMLElement>} */ (parts)) {
-          if (!part.style.getPropertyValue('--av-order')) part.style.setProperty('--av-order', `${Math.min(order, LAST)}`);
-          order += 1;
-        }
-        target.removeAttribute('data-av-wait');
-        watcher.unobserve(target);
+  /** @param {Element[]} targets  what starts together, from the first to the last */
+  const show = targets => {
+    let order = 0;
+    for (const target of targets) {
+      const parts = target.matches('.av-enter-group') ? target.querySelectorAll('.av-enter') : [target];
+      for (const part of /** @type {Iterable<HTMLElement>} */ (parts)) {
+        if (!part.style.getPropertyValue('--av-order')) part.style.setProperty('--av-order', `${Math.min(order, LAST)}`);
+        order += 1;
       }
-    },
-    { threshold: [0, 0.1] },
+      target.removeAttribute('data-av-wait');
+      below.delete(target);
+      line.unobserve(target);
+      screen.unobserve(target);
+    }
+  };
+
+  const line = new IntersectionObserver(
+    entries => show(entries.filter(entry => entry.isIntersecting).map(entry => entry.target)),
+    { rootMargin: `0px 0px -${LINE}% 0px` },
   );
 
-  all.forEach(element => watcher.observe(element));
+  // The end of a page never gets up to the line. When there is nothing left to scroll, what can be seen comes in anyway.
+  const leftovers = () => {
+    if (below.size && document.documentElement.scrollHeight - scrollY - innerHeight < innerHeight / 10) show([...below]);
+  };
+
+  const screen = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (target.hasAttribute('data-av-wait')) {
+        if (isIntersecting) below.add(target);
+        else below.delete(target);
+      } else if (isIntersecting) {
+        // The first look. What is on screen by now started by itself, and may even be done.
+        screen.unobserve(target);
+      } else {
+        target.setAttribute('data-av-wait', '');
+        line.observe(target);
+      }
+    }
+    leftovers();
+  });
+
+  // The keyboard can get to something before the line does. What has the focus has to be seen, so that one comes in right away.
+  /** @param {Event} event */
+  const reached = ({ target }) => show([...all].filter(el => el.hasAttribute('data-av-wait') && el.contains(/** @type {Node} */ (target))));
+
+  all.forEach(element => screen.observe(element));
+  addEventListener('scroll', leftovers, { passive: true });
+  root.addEventListener('focusin', reached);
 
   return () => {
-    watcher.disconnect();
+    line.disconnect();
+    screen.disconnect();
+    removeEventListener('scroll', leftovers);
+    root.removeEventListener('focusin', reached);
     all.forEach(element => element.removeAttribute('data-av-wait'));
   };
 }
@@ -55,17 +84,17 @@ export function enter(root = document) {
 let latest;
 
 /**
- * Jalankan change(), lalu tampilkan hasilnya sebagai lingkaran yang tumbuh dari titik yang ditekan. Butuh motion.css.
+ * Runs change(), and shows the result as a circle that grows out of the spot that was pressed. Needs motion.css.
  *
  *   button.addEventListener('click', event =>
  *     grow(() => document.documentElement.setAttribute('data-av-theme', 'tactile'), event),
  *   );
  *
- * Kalau animasinya dimatikan, atau browsernya belum bisa, change() tetap jalan tanpa gerakan.
+ * For people who turned animation off, and in browsers that cannot do this, it just runs change().
  *
  * @param {() => void} change
- * @param {UIEvent & { clientX?: number, clientY?: number }} event  yang memicunya, misalnya click atau change
- * @returns {Promise<void>}  selesai waktu gerakannya selesai
+ * @param {UIEvent & { clientX?: number, clientY?: number }} event  what set it off, a click or a change
+ * @returns {Promise<void>}  done when the movement is done
  */
 export async function grow(change, event) {
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
