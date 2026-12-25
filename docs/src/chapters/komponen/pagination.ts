@@ -66,10 +66,11 @@ export const section: Section = {
       const name = link.getAttribute('aria-label');
       draw();
       // Every link is new now. The focus goes back to the same one, or else to the current page, or to the arrow that still works.
-      for (const same of [`[aria-label="${name}"][href]`, '[aria-current]', '[aria-label][href]']) {
-        place.querySelector<HTMLElement>(same)?.focus();
-        if (place.contains(document.activeElement)) break;
-      }
+      // Ask first which of them is on screen: Safari would focus one that the container query is about to hide, and then lose it.
+      [`[aria-label="${name}"][href]`, '[aria-current]', '[aria-label][href]']
+        .map(same => place.querySelector<HTMLElement>(same))
+        .find(same => same?.getClientRects().length)
+        ?.focus();
     });
   },
 };
