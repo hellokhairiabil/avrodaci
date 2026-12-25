@@ -1,1 +1,1 @@
-meter card badge
+meter card badge --repeat-each=5
