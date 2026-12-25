@@ -4,6 +4,8 @@ Design system umum: token, component, dan guidelines-nya. Nggak terikat framewor
 
 **Docs:** [avrodaci.hello-khairiabil.workers.dev](https://avrodaci.hello-khairiabil.workers.dev)
 
+[![Landing page situs docs AVRODACI](.github/cover.webp)](https://avrodaci.hello-khairiabil.workers.dev)
+
 **Version 0.1.0-alpha.2.** Nama token masih bisa berubah sampai 0.1.0.
 
 ## Quick start
