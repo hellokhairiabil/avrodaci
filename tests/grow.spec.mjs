@@ -29,20 +29,19 @@ const growing = page =>
 const theme = page => page.evaluate(() => document.documentElement.dataset.avTheme);
 
 test('the new look grows out of the spot that was pressed', async ({ page }) => {
+  // Slow and steady, so there is time to look while it is on its way.
+  await page.addStyleTag({ content: ':root { --av-dur-slow: 6s; --av-ease-grow: linear }' });
   await page.mouse.click(120, 60);
   await expect.poll(() => growing(page)).toEqual([{ name: 'av-grow', on: '::view-transition-new(root)', from: 'circle(0px at 120px 60px)' }]);
   expect(await theme(page)).toBe('tactile');
 
   // Halfway there are two looks at once: the new one inside the circle, the old one still outside.
-  await page.evaluate(async () => {
-    const [circle] = document.getAnimations();
-    const radius = () => parseFloat(getComputedStyle(document.documentElement, '::view-transition-new(root)').clipPath.slice('circle('.length));
-    // Almost standing still. If it really stood still, Safari would call the whole transition finished.
-    circle.playbackRate = 0.0001;
-    circle.currentTime = 0;
-    while (radius() < 40) circle.currentTime += 1;
+  await page.waitForFunction(() => {
+    const [, size] = getComputedStyle(document.documentElement, '::view-transition-new(root)').clipPath.match(/^circle\(([\d.]+)%/) ?? [];
+    return size > 40;
   });
-  const shot = await page.screenshot();
+  // In CSS pixels: Playwright's Safari has a screen that is twice as sharp.
+  const shot = await page.screenshot({ scale: 'css' });
   const colours = await page.evaluate(
     async ([png, points]) => {
       const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
