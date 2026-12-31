@@ -1,5 +1,6 @@
 // Small helpers for a page that is written as strings.
 import markFile from '../../logo/mono-black.svg?raw';
+import guides from '../../src/guides.json';
 
 export const find = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) => {
   const found = root.querySelector<T>(selector);
@@ -31,9 +32,14 @@ const ICONS = {
 export const icon = (name: keyof typeof ICONS) =>
   `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 
-/** Every component says when to reach for it, when not to, and why. */
-export const guide = (use: string, avoid: string, why: string) =>
-  `<dl class="guide">${each(Object.entries({ 'When to use': use, 'When not to use': avoid, Why: why }), ([title, text]) => `<div class="av-enter"><dt>${title}</dt><dd>${text}</dd></div>`)}</dl>`;
+/** `code` in the shared words becomes <code>. */
+export const md = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+/** Every component says when to reach for it, when not to, and why. The words are in src/guides.json. */
+export const guide = (name: keyof typeof guides.components) => {
+  const { use, avoid, why } = guides.components[name];
+  return `<dl class="guide">${each(Object.entries({ 'When to use': use, 'When not to use': avoid, Why: why }), ([title, text]) => `<div class="av-enter"><dt>${title}</dt><dd>${md(text)}</dd></div>`)}</dl>`;
+};
 
 type Choices = Record<string, string>;
 

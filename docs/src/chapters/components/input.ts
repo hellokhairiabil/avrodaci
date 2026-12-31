@@ -64,11 +64,7 @@ export const section: Section = {
     <div class="stage playground av-enter"><div class="view"><div></div><p></p></div>
       <div class="tools">${toggle('search-hint', 'Shortcut hint', true)}${toggle('search-off', 'Disabled')}</div></div>
     ${code('', 'Search', 'input.css')}
-    ${guide(
-      'Jawabannya harus diketik: nama, alamat, catatan. Pakai Search kalau yang diketik buat mencari sesuatu.',
-      'Pilihannya cuma beberapa. Tampilkan aja semuanya, jadi orang tinggal pilih. Placeholder juga jangan dijadikan label, karena hilang begitu orang mulai ngetik.',
-      'Merah aja nggak cukup, karena nggak semua orang bisa membedakannya. Jadi border-nya ikut menebal, ada icon, dan note-nya bilang cara membetulkannya.',
-    )}`,
+    ${guide('input')}`,
   start(root) {
     const [fields, searches] = root.querySelectorAll<HTMLElement>('.stage');
     const [fieldCode, searchCode] = root.querySelectorAll('.code code');

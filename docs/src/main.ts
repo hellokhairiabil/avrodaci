@@ -32,6 +32,7 @@ const KIT = [
   ['tokens.json', 'Token yang sama dalam bentuk JSON, buat dibaca script.'],
   ['motion.css', 'Animasi enter dan grow.'],
   ['motion.js', 'Pasangannya, dua function.'],
+  ['AGENTS.md', 'Aturan pakai buat AI agent. Taruh bareng file lainnya.'],
 ];
 const REPO = 'https://github.com/hellokhairiabil/avrodaci';
 const view = (href: string) => `<div><a class="av-button av-button--outline av-button--sm" href="${href}">View</a></div>`;

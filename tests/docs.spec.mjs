@@ -231,7 +231,7 @@ test('the copy buttons copy the real files, and whatever the code shows right no
 
 test('the same files can be saved, under their own names', async ({ page }) => {
   await open(page, 'quick-start');
-  for (const [name, file] of [['tokens.css', 'dist/tokens.css'], ['tokens.json', 'dist/tokens.json'], ['motion.css', 'src/motion.css'], ['motion.js', 'src/motion.js']]) {
+  for (const [name, file] of [['tokens.css', 'dist/tokens.css'], ['tokens.json', 'dist/tokens.json'], ['motion.css', 'src/motion.css'], ['motion.js', 'src/motion.js'], ['AGENTS.md', 'dist/AGENTS.md']]) {
     const [saved] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: `Download ${name}` }).click()]);
     expect(saved.suggestedFilename()).toBe(name);
     expect(readFileSync(await saved.path(), 'utf8'), name).toBe(readFileSync(file, 'utf8'));

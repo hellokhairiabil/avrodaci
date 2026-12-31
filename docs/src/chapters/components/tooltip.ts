@@ -19,11 +19,7 @@ export const section: Section = {
     ${code('', 'Tooltip', 'tooltip.css')}
     <p class="av-enter">Escape juga harus bisa menutupnya. Pasang script ini sekali di halamanmu.</p>
     ${code(escape.trim(), 'Escape script')}
-    ${guide(
-      'Button-nya butuh sedikit keterangan, misalnya apa akibatnya. Tanpa membacanya pun, orang tetap bisa lanjut.',
-      'Isinya penting, atau ada link di dalamnya. Tulis aja langsung di halaman. Di HP, orang baru melihatnya setelah button-nya ditekan.',
-      'Kalau kursornya cuma lewat, tooltip-nya nggak ikut muncul. Dari keyboard langsung muncul, karena orangnya memang berhenti di button itu.',
-    )}`,
+    ${guide('tooltip')}`,
   start(root) {
     const [playground, view, snippet] = [find('.playground', root), find('.view', root), find('.code code', root)];
     live(playground, (value, has) => {

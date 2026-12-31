@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-tokens.mjs",
+    "build": "node scripts/build-tokens.mjs && node scripts/build-agents.mjs",
     "docs": "npm run build && vite",
     "docs:build": "npm run build && tsc -p docs && vite build",
     "test:unit": "vitest run",

@@ -29,6 +29,8 @@ Copy `dist/tokens.css`, folder `fonts/`, dan component yang kamu butuhkan dari `
 <button class="av-button av-button--outline">Batal</button>
 ```
 
+**Pakai AI agent?** Suruh dia baca [`dist/AGENTS.md`](dist/AGENTS.md) dulu. Isinya aturan pakai yang sama kayak di docs.
+
 Yang sudah ada: Badge, Button, Card, Input (termasuk Search), Meter, Nav, Pagination, dan Tooltip. Variant, size, dan state lainnya ditulis di awal tiap file.
 
 Semua style-nya ada di dalam `@layer`, jadi CSS project-mu yang di luar `@layer` selalu menang. Kalau button-nya kelihatan polos, biasanya ada CSS reset yang ikut menang.
@@ -71,7 +73,7 @@ Enter mulai begitu bagian atas kontennya naik 12% dari bawah layar, sekali aja. 
 2. **Tiap warna teks punya daftar background yang boleh.** Daftarnya di `on`, dan kontrasnya dites di semua tema.
 3. **Tiap token punya alasan.** Build berhenti kalau `why` kosong.
 
-Kalau reduced motion aktif di device-nya, semua token durasi otomatis jadi 0. Aturan lengkapnya ada di docs.
+Kalau reduced motion aktif di device-nya, semua token durasi otomatis jadi 0. Aturan lengkapnya ada di docs dan di [`dist/AGENTS.md`](dist/AGENTS.md).
 
 ## Isi repo
 
@@ -82,6 +84,7 @@ Kalau reduced motion aktif di device-nya, semua token durasi otomatis jadi 0. At
 | `themes/` | Satu file per tema, isinya memasangkan role ke warna |
 | `src/components/` | Satu file CSS per component. Cuma Tooltip yang butuh sedikit JavaScript, buat Escape |
 | `src/motion.css`, `src/motion.js` | Enter dan grow |
+| `src/guides.json` | Aturan pakai: kapan, jangan kapan, kenapa. Dibaca docs dan `dist/AGENTS.md` |
 | `logo/` | Logo AVRODACI, enam versi |
 | `fonts/` | Mona Sans dan Archivo, dengan lisensinya |
 | `docs/` | Situs docs. Isinya dibaca langsung dari folder lain di tabel ini |

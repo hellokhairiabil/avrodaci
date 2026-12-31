@@ -52,11 +52,7 @@ export const section: Section = {
   body: `<div class="stage playground av-enter"><div class="view"></div>
       <div class="tools">${toggle('icons', 'Icon', true)}${toggle('counts', 'Count', true)}${toggle('long', 'Long label')}${slider('width', 'Width', 160, 320, 4, 240)}</div></div>
     ${code('', 'Nav', 'nav.css')}
-    ${guide(
-      'Orang bolak-balik di antara banyak halaman, dan perlu tahu lagi ada di mana.',
-      'Isinya action seperti Simpan atau Hapus. Itu tugasnya button. Kalau halamannya cuma dua atau tiga, link biasa di atas halaman sudah cukup.',
-      'Halaman yang aktif punya tiga tanda: warna, bold, dan bar di kiri. Jadi tetap kelihatan buat orang yang susah membedakan warna.',
-    )}`,
+    ${guide('nav')}`,
   start(root) {
     const [playground, view, snippet] = [find('.playground', root), find('.view', root), find('.code code', root)];
     const now: Menu = { here: '/pesanan', open: true, icons: true, counts: true, long: false };

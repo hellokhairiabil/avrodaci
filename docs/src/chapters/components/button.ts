@@ -16,11 +16,7 @@ export const section: Section = {
       <div class="tools">${choice('variant', 'Variant', { '': 'Primary', '--outline': 'Outline', '--ghost': 'Ghost' })}${choice('size', 'Size', { '--sm': 'Small', '': 'Medium', '--lg': 'Large' }, '')}
         ${toggle('icon', 'Icon')}${toggle('busy', 'Loading')}${toggle('off', 'Disabled')}</div></div>
     ${code('', 'Button', 'button.css')}
-        ${guide(
-          'Ada aksi: simpan, kirim, hapus. Satu layar cukup satu Primary, sisanya Outline atau Ghost.',
-          'Cuma pindah halaman. Itu tugasnya link. Kalau harus kelihatan kayak button, pasang class ini di link-nya.',
-          'Kalau semua button menonjol, nggak ada yang menonjol. Orang jadi harus baca semuanya dulu sebelum milih.',
-        )}`,
+        ${guide('button')}`,
   start(root) {
     const layers = find('.layers', root);
     const drawLayers = () => {

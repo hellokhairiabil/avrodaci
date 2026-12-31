@@ -1,0 +1,104 @@
+{
+  "components": {
+    "badge": {
+      "use": "Orang perlu lihat status atau count sekilas: order yang masih draft, tiga pesan baru di menu.",
+      "avoid": "Harus bisa ditekan. Badge kelihatan pasif, jadi nggak ada yang bakal coba menekannya. Pakai Button. Buat tag atau daftar teknologi juga jangan, karena itu bukan status. Teks biasa aja cukup.",
+      "why": "Statusnya dibaca dari teksnya, warna cuma membantu. Angka merah sendirian nggak menjelaskan apa-apa, jadi tulis \"3&nbsp;gagal\"."
+    },
+    "button": {
+      "use": "Ada aksi: simpan, kirim, hapus. Satu layar cukup satu Primary, sisanya Outline atau Ghost.",
+      "avoid": "Cuma pindah halaman. Itu tugasnya link. Kalau harus kelihatan kayak button, pasang class ini di link-nya.",
+      "why": "Kalau semua button menonjol, nggak ada yang menonjol. Orang jadi harus baca semuanya dulu sebelum milih."
+    },
+    "card": {
+      "use": "Ada beberapa hal sejenis yang mau dijajarkan, misalnya menu teh atau list project. Satu card cukup satu judul dan satu tujuan.",
+      "avoid": "Isinya cuma satu paragraf. Heading dan spacing sudah cukup buat memisahkannya.",
+      "why": "Card yang clickable naik waktu di-hover, card biasa diam. Jadi bedanya kelihatan sebelum ditekan. Screen reader cukup menyebut judulnya, bukan seluruh isi card."
+    },
+    "input": {
+      "use": "Jawabannya harus diketik: nama, alamat, catatan. Pakai Search kalau yang diketik buat mencari sesuatu.",
+      "avoid": "Pilihannya cuma beberapa. Tampilkan aja semuanya, jadi orang tinggal pilih. Placeholder juga jangan dijadikan label, karena hilang begitu orang mulai ngetik.",
+      "why": "Merah aja nggak cukup, karena nggak semua orang bisa membedakannya. Jadi border-nya ikut menebal, ada icon, dan note-nya bilang cara membetulkannya."
+    },
+    "meter": {
+      "use": "Jumlah dan limit-nya sudah pasti: storage, kuota bulan ini, kursi yang sudah terisi.",
+      "avoid": "Prosesnya masih jalan, misalnya upload foto. Itu tugasnya progress bar.",
+      "why": "Merah aja gampang kelewat, jadi waktu hampir penuh fill-nya juga bergaris. Angkanya tetap ditulis, karena panjang bar cuma bisa dikira-kira."
+    },
+    "nav": {
+      "use": "Orang bolak-balik di antara banyak halaman, dan perlu tahu lagi ada di mana.",
+      "avoid": "Isinya action seperti Simpan atau Hapus. Itu tugasnya button. Kalau halamannya cuma dua atau tiga, link biasa di atas halaman sudah cukup.",
+      "why": "Halaman yang aktif punya tiga tanda: warna, bold, dan bar di kiri. Jadi tetap kelihatan buat orang yang susah membedakan warna."
+    },
+    "pagination": {
+      "use": "Isinya panjang dan orang perlu balik ke tempat yang sama, misalnya list resep atau order history. Tiap halaman punya URL sendiri.",
+      "avoid": "Isinya cukup satu halaman. Kalau panjang tapi urutannya nggak penting, satu button Load more lebih simpel.",
+      "why": "Orang menekan Next sambil lihat isinya, bukan button-nya. Kalau button-nya geser, klik kedua bisa kena yang lain."
+    },
+    "tooltip": {
+      "use": "Button-nya butuh sedikit keterangan, misalnya apa akibatnya. Tanpa membacanya pun, orang tetap bisa lanjut.",
+      "avoid": "Isinya penting, atau ada link di dalamnya. Tulis aja langsung di halaman. Di HP, orang baru melihatnya setelah button-nya ditekan.",
+      "why": "Kalau kursornya cuma lewat, tooltip-nya nggak ikut muncul. Dari keyboard langsung muncul, karena orangnya memang berhenti di button itu."
+    }
+  },
+  "guidelines": {
+    "principles": {
+      "role-names": {
+        "rule": "Pakai nama role, bukan nama warna",
+        "why": "Ganti tema jadi cukup dari satu file. Kalau di code-nya tertulis hex, warnanya nyangkut di situ selamanya."
+      },
+      "light": {
+        "rule": "Cahayanya selalu dari atas",
+        "why": "Semua elemen jadi kelihatan ada di ruangan yang sama. Satu shadow yang arahnya beda langsung terasa aneh."
+      },
+      "spacing": {
+        "rule": "Pakai spacing yang sudah ada",
+        "why": "Delapan step sudah cukup. Kalau tiap layar pakai angkanya sendiri, hasilnya nggak bakal kelihatan konsisten."
+      }
+    },
+    "accessibility": {
+      "second-sign": {
+        "rule": "Jangan andalkan warna aja",
+        "why": "Sebagian orang susah membedakan merah dan hijau. Selalu kasih tanda kedua: border, teks, atau icon."
+      },
+      "contrast": {
+        "rule": "Kontras teks minimal 4,5, border penting minimal 3",
+        "why": "Di bawah itu, teksnya hilang begitu layar HP-nya kena matahari."
+      },
+      "tap-target": {
+        "rule": "Tap target minimal 44px",
+        "why": "Ujung jari jauh lebih besar dari kursor. Button-nya boleh kelihatan lebih kecil, asal tap area-nya tetap segitu. Link yang berdiri sendiri juga: kasih `display: inline-flex` dan `min-height: var(--av-tap-min)`."
+      },
+      "focus": {
+        "rule": "Focus ring harus selalu kelihatan",
+        "why": "Buat orang yang pakai keyboard, cuma itu petunjuk mereka lagi ada di mana."
+      }
+    },
+    "ux-writing": {
+      "button-result": {
+        "rule": "Button menyebut hasilnya",
+        "why": "Banyak orang cuma baca button-nya, bukan teks di atasnya."
+      },
+      "error-fix": {
+        "rule": "Error message bilang cara membetulkannya",
+        "why": "Kalau ada yang salah, orang sudah lihat sendiri. Yang mereka butuhkan langkah berikutnya."
+      },
+      "label-above": {
+        "rule": "Label di atas field, bukan di dalamnya",
+        "why": "Placeholder hilang begitu orang mulai ngetik, dan mereka lupa field itu buat apa."
+      },
+      "validate-after": {
+        "rule": "Validasi sesudah orang selesai ngetik",
+        "why": "Email selalu salah sebelum huruf terakhirnya. Ditegur di tengah jalan cuma bikin orang berhenti."
+      }
+    }
+  },
+  "gaps": [
+    "Lebar container, grid, breakpoint, dan jarak antar-section.",
+    "Ukuran heading tiap level.",
+    "Navigasi horizontal di atas halaman (`av-nav` itu sidebar).",
+    "Tag atau chip.",
+    "State sukses di form, dan tanda field wajib.",
+    "Font tema tactile (Plus Jakarta Sans). File-nya nggak ikut di `fonts/`."
+  ]
+}
