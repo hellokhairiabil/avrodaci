@@ -40,6 +40,8 @@ Baca semua sebelum nulis HTML. Markup, variant, dan state tiap component ada di 
 2. \`body\`: \`background: var(--av-canvas)\`, \`color: var(--av-text)\`, \`font-family: var(--av-font-body)\`.
 3. Konten masuk pakai class \`av-enter\`, lalu panggil \`enter()\` dari \`src/motion.js\`.
 
+Semua style component ada di dalam \`@layer\`, jadi CSS-mu yang di luar \`@layer\` selalu menang. Jangan pakai reset kayak \`* { padding: 0 }\`, dan jangan atur \`button\`, \`a\`, atau \`input\` secara umum: component-nya ikut ketimpa.
+
 ## Aturan
 
 ${rules.join('\n\n')}
