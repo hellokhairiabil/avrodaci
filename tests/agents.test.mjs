@@ -40,3 +40,7 @@ test('dist/ is what the sources build now', () => {
   expect(read('dist/tokens.json')).toBe(json);
   expect(read('dist/AGENTS.md')).toBe(agentsFile(readGuides()));
 });
+
+test('it warns that CSS outside a layer beats the components', () => {
+  expect(agentsFile(readGuides())).toContain('CSS-mu yang di luar `@layer` selalu menang');
+});
