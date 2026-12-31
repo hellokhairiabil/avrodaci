@@ -35,11 +35,7 @@ export const section: Section = {
   body: `<div class="stage playground av-enter"><div class="view"><p role="status"></p><div class="place"></div></div>
       <div class="tools">${slider('page-total', 'Total pages', 1, 40, 1, 12)}${slider('page-width', 'Container width', 260, 620, 10, 620)}</div></div>
     ${code('', 'Pagination', 'pagination.css')}
-    ${guide(
-      'Isinya panjang dan orang perlu balik ke tempat yang sama, misalnya list resep atau order history. Tiap halaman punya URL sendiri.',
-      'Isinya cukup satu halaman. Kalau panjang tapi urutannya nggak penting, satu button Load more lebih simpel.',
-      'Orang menekan Next sambil lihat isinya, bukan button-nya. Kalau button-nya geser, klik kedua bisa kena yang lain.',
-    )}`,
+    ${guide('pagination')}`,
   start(root) {
     const [stage, place, snippet] = [find('.stage', root), find('.place', root), find('.code code', root)];
     const outputs = stage.querySelectorAll('output');

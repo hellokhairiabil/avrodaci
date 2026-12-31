@@ -2,6 +2,7 @@ import motionCss from '../../src/motion.css?raw';
 import motionJs from '../../src/motion.js?raw';
 import tokensCss from '../../dist/tokens.css?raw';
 import tokensJson from '../../dist/tokens.json?raw';
+import agents from '../../dist/AGENTS.md?raw';
 import { find, icon } from './page';
 
 const components = import.meta.glob<string>('../../src/components/*.css', { query: '?raw', import: 'default', eager: true });
@@ -14,6 +15,7 @@ export const files: Record<string, string> = {
   'tokens.json': tokensJson,
   'motion.css': motionCss,
   'motion.js': motionJs,
+  'AGENTS.md': agents,
   ...byName(components),
   ...byName(logos),
 };

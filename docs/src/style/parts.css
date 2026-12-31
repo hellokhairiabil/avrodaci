@@ -111,6 +111,11 @@
   color: var(--av-highlight-text);
 }
 
+/* Alone on the last row, it takes the whole row. */
+.kit li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .kit b {
   font-size: var(--av-font-size-lg);
   letter-spacing: -0.01em;

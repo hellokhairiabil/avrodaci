@@ -21,11 +21,7 @@ export const section: Section = {
   body: `<div class="stage playground av-enter"><div class="view"><div class="row"></div></div>
       <div class="tools">${choice('content', 'Content', { word: 'Text', count: 'Number' })}${toggle('icon', 'Icon')}${slider('count', 'Count', 1, 120, 1, 3)}</div></div>
     ${code('', 'Badge', 'badge.css')}
-    ${guide(
-      'Orang perlu lihat status atau count sekilas: order yang masih draft, tiga pesan baru di menu.',
-      'Harus bisa ditekan. Badge kelihatan pasif, jadi nggak ada yang bakal coba menekannya. Pakai Button.',
-      'Statusnya dibaca dari teksnya, warna cuma membantu. Angka merah sendirian nggak menjelaskan apa-apa, jadi tulis "3&nbsp;gagal".',
-    )}`,
+    ${guide('badge')}`,
   start(root) {
     const [playground, snippet] = [find('.playground', root), find('.code code', root)];
     live(playground, (value, has) => {

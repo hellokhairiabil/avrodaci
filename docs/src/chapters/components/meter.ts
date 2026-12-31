@@ -44,11 +44,7 @@ export const section: Section = {
   body: `<div class="stage playground av-enter"><div class="view"></div>
       <div class="tools">${toggle('text', 'Label', true)}${slider('used', 'Value', 0, 12, 0.1, 6.4)}</div></div>
     ${code('', 'Meter', 'meter.css')}
-    ${guide(
-      'Jumlah dan limit-nya sudah pasti: storage, kuota bulan ini, kursi yang sudah terisi.',
-      'Prosesnya masih jalan, misalnya upload foto. Itu tugasnya progress bar.',
-      'Merah aja gampang kelewat, jadi waktu hampir penuh fill-nya juga bergaris. Angkanya tetap ditulis, karena panjang bar cuma bisa dikira-kira.',
-    )}`,
+    ${guide('meter')}`,
   start(root) {
     const [playground, snippet] = [find('.playground', root), find('.code code', root)];
     live(playground, (value, has) => {

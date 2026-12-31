@@ -23,11 +23,7 @@ export const section: Section = {
   body: `<div class="stage playground av-enter"><div class="view"></div>
       <div class="tools">${toggle('media', 'Image', true)}${toggle('link', 'Clickable', true)}${toggle('button', 'Button inside')}<output></output></div></div>
     ${code('', 'Card', 'card.css')}
-    ${guide(
-      'Ada beberapa hal sejenis yang mau dijajarkan, misalnya menu teh atau list project. Satu card cukup satu judul dan satu tujuan.',
-      'Isinya cuma satu paragraf. Heading dan spacing sudah cukup buat memisahkannya.',
-      'Card yang clickable naik waktu di-hover, card biasa diam. Jadi bedanya kelihatan sebelum ditekan. Screen reader cukup menyebut judulnya, bukan seluruh isi card.',
-    )}`,
+    ${guide('card')}`,
   start(root) {
     const [playground, snippet] = [find('.playground', root), find('.code code', root)];
     const [view, answer] = [find('.view', playground), find('output', playground)];
